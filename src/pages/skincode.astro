@@ -1,0 +1,461 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
+import { translations } from '../i18n/translations';
+
+// Korean text comes from translations.ts (skc.*) so the markup and the ko/en/jp swap never drift apart.
+// Korean URL only — EN/JP are the in-page data-i18n swap, like /ai-personal-color.
+const t = (key: string) => translations.ko[key] ?? key;
+
+const IMG = '/images/skincode/';
+
+const faqItems = [1, 2, 3, 4, 5, 6].map((n) => ({ q: `skc.faq.${n}q`, a: `skc.faq.${n}a` }));
+
+// [image, alt] per flow step; the step text lives in skc.stepN.*
+const steps = [
+  ['screen-language.jpg', '한국어, English, Français, 中文, 日本語 버튼이 있는 언어 선택 화면'],
+  ['screen-consent.jpg', '수집 목적, 수집 항목, 보유 기간, 이용자 권리와 동의 체크박스가 있는 개인정보 동의 화면'],
+  ['screen-demographics.jpg', '성별, 나이대, 국가를 고르는 간단 정보 입력 화면'],
+  ['screen-mode.jpg', '피부 분석, 두피 분석, 퍼스널 컬러 세 가지 카드가 있는 분석 모드 선택 화면'],
+  ['screen-survey.jpg', '건성, 지성, 복합성, 민감성, 중성 중 피부 타입을 고르는 자가 설문 화면'],
+  ['screen-scanning.jpg', '육각형 스캐너 그래픽과 함께 코드 스캔 시작을 안내하는 촬영 화면'],
+  ['screen-results.jpg', 'SC-4077-DRY 코드와 항목별 점수 레이더 차트가 있는 결과 화면'],
+  ['screen-recipe.jpg', '필요한 성분, 퍼스널컬러 팔레트, 추천 색조 제품과 매장 위치가 있는 코드 레시피 화면'],
+  ['receipt.jpg', '분석 데이터, 핵심 성분, 추천 제품과 QR 코드가 인쇄된 스킨코드 영수증'],
+];
+---
+
+<BaseLayout
+  title="AI 스킨코드 피부·두피 분석 키오스크 도입 | 피키픽 PICKYPIC"
+  description="스킨스캐너로 찍으면 AI가 피부 12항목·두피 5항목·퍼스널컬러 8톤을 분석하고, 매장 제품을 추천해 영수증으로 출력하는 피키픽 AI 스킨코드(SKIN·CODE) 키오스크. 5개 언어, 헤어살롱 두피 상담 옵션."
+  ogImage="/images/skincode/screen-results.jpg"
+  ogImageWidth={1200}
+  ogImageHeight={750}
+>
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Gothic+A1:wght@400;500;700;800;900&display=swap" />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqItems.map((f) => ({
+      "@type": "Question",
+      "name": t(f.q),
+      "acceptedAnswer": { "@type": "Answer", "text": t(f.a) },
+    })),
+  })} />
+
+  <BreadcrumbSchema items={[
+    { name: '홈', href: '/' },
+    { name: 'AI 스킨코드', href: '/skincode' },
+  ]} />
+
+  <div class="sk-page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <span class="tag" data-i18n="skc.hero.tag" set:html={t('skc.hero.tag')} />
+          <h1><span data-i18n="skc.hero.h1a" set:html={t('skc.hero.h1a')} /><br><span class="mark" data-i18n="skc.hero.h1b" set:html={t('skc.hero.h1b')} /><br><span data-i18n="skc.hero.h1c" set:html={t('skc.hero.h1c')} /></h1>
+          <p class="lead" data-i18n="skc.hero.lead" set:html={t('skc.hero.lead')} />
+          <div class="modes-chip" aria-label={t('skc.hero.modes')} data-i18n-aria="skc.hero.modes"><span data-i18n="skc.mode.skin" set:html={t('skc.mode.skin')} /><span data-i18n="skc.mode.scalp" set:html={t('skc.mode.scalp')} /><span data-i18n="skc.mode.personal" set:html={t('skc.mode.personal')} /></div>
+          <div class="btns">
+            <a class="btn btn--main" href="/rental" data-i18n="skc.btn.inquiry" set:html={t('skc.btn.inquiry')} />
+            <a class="btn btn--ghost" href="#flow" data-i18n="skc.btn.flow" set:html={t('skc.btn.flow')} />
+          </div>
+        </div>
+        <div class="hero__pic">
+          <img class="hero__main" src={`${IMG}screen-idle.jpg`} width="1200" height="750" alt="SKIN CODE 워드마크와 Unlock Your Skin Code 문구, 코드 스캔 시작 버튼이 있는 스킨코드 키오스크 첫 화면">
+          <div class="hero__scan">
+            <img src={`${IMG}scanner-front.webp`} width="128" height="493" alt="링 LED 렌즈가 달린 남색 스킨스캐너 정면">
+            <img src={`${IMG}scanner-side.webp`} width="378" height="404" alt="초점 휠과 촬영 버튼이 보이는 스킨스캐너 측면">
+          </div>
+        </div>
+      </div>
+      <div class="facts">
+        <div><b>12<span data-i18n="skc.fact1.unit" set:html={t('skc.fact1.unit')} /></b><small data-i18n="skc.fact1.desc" set:html={t('skc.fact1.desc')} /></div>
+        <div><b>5<span data-i18n="skc.fact2.unit" set:html={t('skc.fact2.unit')} /></b><small data-i18n="skc.fact2.desc" set:html={t('skc.fact2.desc')} /></div>
+        <div><b>8<span data-i18n="skc.fact3.unit" set:html={t('skc.fact3.unit')} /></b><small data-i18n="skc.fact3.desc" set:html={t('skc.fact3.desc')} /></div>
+        <div><b>5<span data-i18n="skc.fact4.unit" set:html={t('skc.fact4.unit')} /></b><small data-i18n="skc.fact4.desc" set:html={t('skc.fact4.desc')} /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기기 구성 -->
+  <section class="band band--sheet">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.device.tag" set:html={t('skc.device.tag')} />
+        <h2 data-i18n="skc.device.h2" set:html={t('skc.device.h2')} />
+        <p class="lead" data-i18n="skc.device.lead" set:html={t('skc.device.lead')} />
+      </div>
+      <div class="device">
+        <div class="scanner">
+          <figure><img loading="lazy" src={`${IMG}scanner-front.webp`} width="128" height="493" alt="링 LED 렌즈가 달린 남색 스킨스캐너 정면"><figcaption data-i18n="skc.device.front" set:html={t('skc.device.front')} /></figure>
+          <figure><img loading="lazy" src={`${IMG}scanner-side.webp`} width="378" height="404" alt="초점 휠과 촬영 버튼이 보이는 스킨스캐너 측면"><figcaption data-i18n="skc.device.side" set:html={t('skc.device.side')} /></figure>
+        </div>
+        <div class="parts">
+          <div class="part">
+            <h3><i>01</i><span data-i18n="skc.device.scanner.name" set:html={t('skc.device.scanner.name')} /></h3>
+            <p data-i18n="skc.device.scanner.desc" set:html={t('skc.device.scanner.desc')} />
+            <dl class="feat">
+              <div><dt data-i18n="skc.device.f1n" set:html={t('skc.device.f1n')} /><dd data-i18n="skc.device.f1d" set:html={t('skc.device.f1d')} /></div>
+              <div><dt data-i18n="skc.device.f2n" set:html={t('skc.device.f2n')} /><dd data-i18n="skc.device.f2d" set:html={t('skc.device.f2d')} /></div>
+              <div><dt data-i18n="skc.device.f3n" set:html={t('skc.device.f3n')} /><dd data-i18n="skc.device.f3d" set:html={t('skc.device.f3d')} /></div>
+            </dl>
+          </div>
+          <div class="part">
+            <h3><i>02</i><span data-i18n="skc.device.tablet.name" set:html={t('skc.device.tablet.name')} /></h3>
+            <p data-i18n="skc.device.tablet.desc" set:html={t('skc.device.tablet.desc')} />
+          </div>
+          <div class="part">
+            <h3><i>03</i><span data-i18n="skc.device.printer.name" set:html={t('skc.device.printer.name')} /></h3>
+            <p data-i18n="skc.device.printer.desc" set:html={t('skc.device.printer.desc')} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 분석 모드 -->
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.modes.tag" set:html={t('skc.modes.tag')} />
+        <h2 data-i18n="skc.modes.h2" set:html={t('skc.modes.h2')} />
+        <p class="lead" data-i18n="skc.modes.lead" set:html={t('skc.modes.lead')} />
+      </div>
+      <div class="modes">
+        {(['skin', 'scalp', 'personal'] as const).map((m, i) => (
+          <article class={`mode mode--${m}`}>
+            <span class="mode__no">0{i + 1}</span>
+            <h3 data-i18n={`skc.mode.${m}`} set:html={t(`skc.mode.${m}`)} />
+            <p class="mode__desc" data-i18n={`skc.modes.${m}.desc`} set:html={t(`skc.modes.${m}.desc`)} />
+            <p class="mode__items" data-i18n={`skc.modes.${m}.items`} set:html={t(`skc.modes.${m}.items`)} />
+          </article>
+        ))}
+      </div>
+      <p class="note" data-i18n="skc.modes.note" set:html={t('skc.modes.note')} />
+    </div>
+  </section>
+
+  <!-- 이용 흐름 -->
+  <section class="band band--sheet" id="flow">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.flow.tag" set:html={t('skc.flow.tag')} />
+        <h2 data-i18n="skc.flow.h2" set:html={t('skc.flow.h2')} />
+        <p class="lead" data-i18n="skc.flow.lead" set:html={t('skc.flow.lead')} />
+      </div>
+      <div class="scenes">
+        <figure class="stage"><img id="stageImg" src={`${IMG}${steps[0][0]}`} width="1200" height="750" alt={steps[0][1]}></figure>
+        <div class="picker" role="tablist" aria-label={t('skc.flow.picker')} data-i18n-aria="skc.flow.picker">
+          {steps.map(([img, alt], i) => (
+            <button class="pick" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-img={img} data-alt={alt}>
+              <strong data-i18n={`skc.step${i + 1}.name`} set:html={t(`skc.step${i + 1}.name`)} />
+              <span data-i18n={`skc.step${i + 1}.desc`} set:html={t(`skc.step${i + 1}.desc`)} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.result.tag" set:html={t('skc.result.tag')} />
+        <h2 data-i18n="skc.result.h2" set:html={t('skc.result.h2')} />
+        <p class="lead" data-i18n="skc.result.lead" set:html={t('skc.result.lead')} />
+      </div>
+      <div class="results">
+        <figure class="receipt"><img loading="lazy" src={`${IMG}receipt.jpg`} width="480" height="1283" alt="분석 데이터, 핵심 성분, 추천 제품과 QR 코드가 인쇄된 스킨코드 영수증"></figure>
+        <div class="results__side">
+          <img class="shot" loading="lazy" src={`${IMG}screen-results.jpg`} width="1200" height="750" alt="SC-4077-DRY 코드와 항목별 점수 레이더 차트가 있는 결과 화면">
+          <ol class="list">
+            {[1, 2, 3].map((n) => (
+              <li><h3 data-i18n={`skc.result${n}.name`} set:html={t(`skc.result${n}.name`)} /><p data-i18n={`skc.result${n}.desc`} set:html={t(`skc.result${n}.desc`)} /></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 매장 맞춤 -->
+  <section class="band band--sheet">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.custom.tag" set:html={t('skc.custom.tag')} />
+        <h2 data-i18n="skc.custom.h2" set:html={t('skc.custom.h2')} />
+        <p class="lead" data-i18n="skc.custom.lead" set:html={t('skc.custom.lead')} />
+      </div>
+      <div class="split">
+        <img class="shot" loading="lazy" src={`${IMG}screen-recipe.jpg`} width="1200" height="750" alt="필요한 성분, 퍼스널컬러 팔레트, 추천 색조 제품과 매장 위치가 있는 코드 레시피 화면">
+        <ol class="list">
+          {[1, 2, 3].map((n) => (
+            <li><h3 data-i18n={`skc.custom${n}.name`} set:html={t(`skc.custom${n}.name`)} /><p data-i18n={`skc.custom${n}.desc`} set:html={t(`skc.custom${n}.desc`)} /></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 헤어살롱 옵션 -->
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.salon.tag" set:html={t('skc.salon.tag')} />
+        <h2 data-i18n="skc.salon.h2" set:html={t('skc.salon.h2')} />
+        <p class="lead" data-i18n="skc.salon.lead" set:html={t('skc.salon.lead')} />
+      </div>
+      <div class="salon">
+        <img class="shot" loading="lazy" src={`${IMG}screen-designer.jpg`} width="1200" height="750" alt="지성, 건성, 복합성, 민감성, 지루성 중 두피 타입을 고르는 디자이너 진단 화면">
+        <img class="shot" loading="lazy" src={`${IMG}screen-results-scalp.jpg`} width="1200" height="750" alt="모낭 밀도, 모발 굵기, 각질·비듬, 두피 피지, 두피 홍반 점수가 있는 두피 분석 결과 화면">
+      </div>
+      <ol class="list list--row">
+        {[1, 2, 3].map((n) => (
+          <li><h3 data-i18n={`skc.salon${n}.name`} set:html={t(`skc.salon${n}.name`)} /><p data-i18n={`skc.salon${n}.desc`} set:html={t(`skc.salon${n}.desc`)} /></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 운영 · 데이터 -->
+  <section class="band band--deep">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.ops.tag" set:html={t('skc.ops.tag')} />
+        <h2 data-i18n="skc.ops.h2" set:html={t('skc.ops.h2')} />
+      </div>
+      <div class="cols">
+        {[1, 2, 3, 4].map((n) => (
+          <div><h3 data-i18n={`skc.ops${n}.name`} set:html={t(`skc.ops${n}.name`)} /><p data-i18n={`skc.ops${n}.desc`} set:html={t(`skc.ops${n}.desc`)} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag" data-i18n="skc.faq.tag" set:html={t('skc.faq.tag')} />
+        <h2 data-i18n="skc.faq.h2" set:html={t('skc.faq.h2')} />
+      </div>
+      <div class="faq">
+        {faqItems.map((f, i) => (
+          <details open={i === 0}><summary data-i18n={f.q} set:html={t(f.q)} /><p data-i18n={f.a} set:html={t(f.a)} /></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap cta__in">
+      <div class="head" style="margin-bottom:0">
+        <h2 data-i18n="skc.cta.h2" set:html={t('skc.cta.h2')} />
+        <p style="max-width:32em" data-i18n="skc.cta.p" set:html={t('skc.cta.p')} />
+        <div class="btns">
+          <a class="btn btn--main" href="/rental" data-i18n="skc.btn.inquiry" set:html={t('skc.btn.inquiry')} />
+          <a class="btn btn--ghost" href="https://pf.kakao.com/_qbEMb/chat" target="_blank" rel="noopener noreferrer" data-i18n="skc.cta.kakao" set:html={t('skc.cta.kakao')} />
+        </div>
+      </div>
+      <div class="contact">
+        <span data-i18n="skc.cta.phone" set:html={t('skc.cta.phone')} />
+        <b><a href="tel:+82-2-338-9181">02-338-9181</a></b>
+        <a href="mailto:pickypic.photobooth@gmail.com">pickypic.photobooth@gmail.com</a>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</BaseLayout>
+
+<style>
+/* Same paper + lime system as /ai-personal-color; the deep band and accents take the
+   SKIN·CODE app's night-and-gold. Scoped to .sk-page so nothing reaches the header/footer. */
+.sk-page{
+  color-scheme:light;
+  --paper:#f3f2ee;
+  --sheet:#ffffff;
+  --ink:#111013;
+  --ink-2:#55525c;
+  --rule:#d9d6cf;
+  --lime:#c8ff2e;
+  --night:#0d1117;
+  --gold:#d6ad3a;
+  --on-night:#f2efe6;
+  --on-night-2:#a8a49a;
+  --f-kr:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --f-en:"Archivo","Gothic A1","Arial Black",sans-serif;
+  --gut:clamp(16px,4vw,40px);
+  --max:1120px;
+  --hdr:99px;
+  background:var(--paper);color:var(--ink);font-family:var(--f-kr);font-size:16px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased
+}
+.sk-page p,.sk-page li,.sk-page dd{line-height:inherit}
+:global(html[lang="ja"]) .sk-page{
+  word-break:normal;line-break:strict;
+  --f-kr:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Meiryo","Noto Sans JP","Noto Sans KR",sans-serif;
+}
+#flow{scroll-margin-top:var(--hdr)}
+.sk-page img{display:block;max-width:100%;height:auto}
+.sk-page a{color:inherit}
+.sk-page :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
+.band{padding-block:clamp(56px,9vw,112px)}
+.band--sheet{background:var(--sheet)}
+.band--deep{background:var(--night);color:var(--on-night)}
+.band--deep :focus-visible{outline-color:var(--gold)}
+h1,h2,h3,p,figure,dl,dd,ol{margin:0}
+h1,h2{font-weight:900;letter-spacing:-.03em;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(34px,6.2vw,66px)}
+h2{font-size:clamp(26px,4.2vw,44px)}
+h3{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.lead{font-size:clamp(16px,1.6vw,18px);color:var(--ink-2);max-width:34em}
+.head{display:grid;gap:16px;margin-bottom:clamp(28px,4vw,48px)}
+.tag{display:inline-block;justify-self:start;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink);padding:3px 10px 2px;font-weight:800;font-size:14px;letter-spacing:-.01em;line-height:1.5}
+.band--deep .tag{background:var(--gold);border-color:var(--gold)}
+.mark{background:linear-gradient(transparent 58%,var(--lime) 58%);padding-inline:.08em}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:1.5px solid var(--ink);font-weight:800;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn--main{background:var(--ink);color:var(--sheet) !important;box-shadow:5px 5px 0 var(--lime)}
+.btn--ghost{background:var(--sheet)}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn--ghost:hover{box-shadow:4px 4px 0 var(--ink)}
+.btn--main:hover{box-shadow:7px 7px 0 var(--lime)}
+.shot{width:100%;border:1.5px solid var(--ink);background:var(--night)}
+
+/* HERO */
+.hero{padding-block:clamp(36px,6vw,72px) clamp(48px,7vw,88px)}
+.hero__grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero__copy{display:grid;gap:22px;min-width:0}
+.hero__pic{position:relative;min-width:0;padding-bottom:16%;padding-left:12%}
+.hero__main{width:100%;border:1.5px solid var(--ink);background:var(--night)}
+.hero__scan{position:absolute;left:0;bottom:0;width:40%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;gap:6%;padding:6%;box-sizing:border-box;background:var(--sheet);border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--lime)}
+.hero__scan img{height:100%;width:auto;object-fit:contain;min-width:0}
+.hero__scan img:last-child{height:78%}
+.modes-chip{display:flex;border:1.5px solid var(--ink);justify-self:start;flex-wrap:wrap}
+.modes-chip span{padding:6px 14px 5px;font-weight:800;font-size:14px;border-right:1.5px solid var(--ink);background:var(--sheet)}
+.modes-chip span:first-child{background:var(--night);color:var(--gold)}
+.modes-chip span:last-child{border-right:0}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(36px,5vw,64px);border-top:1.5px solid var(--ink)}
+.facts div{padding:18px 16px 0 0;min-width:0}
+.facts b{display:block;font-family:var(--f-en);font-stretch:112%;font-weight:800;font-size:clamp(24px,3.2vw,36px);letter-spacing:-.02em;line-height:1.15}
+.facts b span{font-family:var(--f-kr);font-weight:900;font-size:.62em;margin-left:2px}
+.facts small{display:block;color:var(--ink-2);font-size:14px;line-height:1.5;margin-top:6px}
+
+/* 기기 구성 */
+.device{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+.scanner{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:14px;background:var(--paper);border:1.5px solid var(--ink);padding:clamp(20px,3vw,36px)}
+.scanner figure{display:grid;grid-template-rows:1fr auto;gap:12px;justify-items:center;align-items:center;min-width:0}
+.scanner img{max-height:420px;width:auto}
+.scanner figure:first-child img{max-height:440px}
+.scanner figcaption{font-size:13.5px;font-weight:800;color:var(--ink-2);letter-spacing:.02em}
+.parts{display:grid;border-top:1.5px solid var(--ink)}
+.part{padding:18px 0;border-bottom:1px solid var(--rule)}
+.part h3{display:flex;gap:10px;align-items:baseline}
+.part h3 i{font-style:normal;font-family:var(--f-en);font-stretch:112%;font-size:14px;color:var(--ink-2)}
+.part>p{font-size:15px;color:var(--ink-2);margin-top:6px}
+.feat{margin-top:14px;display:grid;gap:8px}
+.feat div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;font-size:14.5px}
+.feat dt{font-weight:800}
+.feat dd{color:var(--ink-2)}
+
+/* 분석 모드 */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.mode{display:grid;align-content:start;gap:8px;background:var(--sheet);border:1.5px solid var(--ink);padding:22px 22px 24px;min-width:0}
+.mode__no{font-family:var(--f-en);font-stretch:112%;font-weight:800;font-size:14px;color:var(--ink-2)}
+.mode h3{font-size:22px}
+.mode__desc{font-weight:700}
+.mode__items{font-size:14.5px;color:var(--ink-2);padding-top:10px;border-top:1px solid var(--rule);margin-top:4px}
+.mode--skin{box-shadow:5px 5px 0 var(--lime)}
+.note{font-size:13.5px;color:var(--ink-2);margin-top:18px}
+
+/* 이용 흐름 */
+.scenes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:start}
+.stage{border:1.5px solid var(--ink);background:var(--night);aspect-ratio:16/10;display:grid;place-items:center;max-width:100%;overflow:hidden;position:sticky;top:calc(var(--hdr) + 16px)}
+.stage img{width:100%;height:100%;object-fit:contain}
+.picker{display:grid;border-top:1.5px solid var(--ink);counter-reset:s}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:12px 12px 12px 8px;border-bottom:1px solid var(--rule);counter-increment:s}
+.pick::before{content:counter(s);grid-row:span 2;font-family:var(--f-en);font-weight:800;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--sheet);margin-top:2px}
+.pick strong{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.pick span{color:var(--ink-2);font-size:14.5px;line-height:1.55;display:none}
+.pick[aria-selected="true"]{background:var(--paper)}
+.pick[aria-selected="true"]::before{background:var(--lime)}
+.pick[aria-selected="true"] span{display:block}
+.pick:hover strong{text-decoration:underline;text-underline-offset:4px}
+.pick:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+
+/* 결과 */
+.results{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.receipt{border:1.5px solid var(--ink);background:var(--night);max-height:640px;overflow:hidden;position:relative}
+.receipt::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--paper))}
+.receipt img{width:100%}
+.results__side{display:grid;gap:clamp(20px,3vw,32px);min-width:0}
+.list{list-style:none;padding:0;display:grid;border-top:1.5px solid var(--ink);counter-reset:l}
+.list li{padding:14px 0;border-bottom:1px solid var(--rule);counter-increment:l;display:grid;grid-template-columns:auto 1fr;column-gap:12px}
+.list li::before{content:"0" counter(l);grid-row:span 2;font-family:var(--f-en);font-stretch:112%;font-weight:800;font-size:14px;color:var(--ink-2);padding-top:3px}
+.list p{font-size:15px;color:var(--ink-2);margin-top:4px}
+
+/* 매장 맞춤 / 살롱 */
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:start}
+.salon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.list--row{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(20px,3vw,40px);margin-top:clamp(24px,4vw,40px)}
+
+/* 운영 (deep) */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,64px)}
+.cols>div{border-top:1.5px solid var(--gold);padding-top:16px}
+.cols p{font-size:15px;color:var(--on-night-2);margin-top:6px}
+
+/* FAQ / CTA */
+.faq{border-top:1.5px solid var(--ink);max-width:820px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 4px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--f-en);font-size:22px;line-height:1.1}
+.faq details[open] summary::after{content:"–"}
+.faq p{padding:0 4px 20px;color:var(--ink-2);max-width:40em}
+.cta{background:var(--lime);border-block:1.5px solid var(--ink);padding-block:clamp(48px,7vw,88px)}
+.cta__in{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:end}
+.cta .btn--main{box-shadow:5px 5px 0 var(--sheet)}
+.cta .btn--main:hover{box-shadow:7px 7px 0 var(--sheet)}
+.contact{font-size:15px;display:grid;gap:4px}
+.contact b{font-family:var(--f-en);font-stretch:112%;font-size:24px;font-weight:800;user-select:all}
+
+@media (max-width:860px){
+  .hero__grid,.device,.scenes,.results,.split,.cta__in{grid-template-columns:minmax(0,1fr)}
+  .hero__pic{order:-1}
+  .facts{grid-template-columns:repeat(2,1fr);row-gap:8px}
+  .modes,.list--row{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static}
+  .receipt{max-width:340px;max-height:520px}
+}
+@media (max-width:480px){
+  .salon,.cols{grid-template-columns:minmax(0,1fr)}
+  .scanner img,.scanner figure:first-child img{max-height:300px}
+  .feat div{grid-template-columns:minmax(0,1fr);gap:0}
+  .btn{flex:1 1 100%}
+  .modes-chip span{padding-inline:10px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+
+<script>
+  const IMG = '/images/skincode/';
+
+  const stageImg = document.getElementById('stageImg') as HTMLImageElement | null;
+  const picks = Array.from(document.querySelectorAll<HTMLButtonElement>('.sk-page .pick'));
+  picks.forEach((b) => {
+    b.addEventListener('click', () => {
+      picks.forEach((p) => p.setAttribute('aria-selected', p === b ? 'true' : 'false'));
+      if (stageImg) {
+        stageImg.src = `${IMG}${b.dataset.img}`;
+        stageImg.alt = b.dataset.alt || '';
+      }
+    });
+  });
+</script>
