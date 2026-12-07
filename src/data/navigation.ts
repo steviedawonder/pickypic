@@ -12,5 +12,6 @@ export const navItems: NavItem[] = [
   { label: '고객지원', href: '/support' },
   { label: 'AI 포토부스', href: '/ai-photobooth' },
   { label: 'AI 퍼스널컬러', href: '/ai-personal-color' },
+  { label: 'AI 스킨코드', href: '/skincode' },
   // { label: '블로그', href: '/blog' }, // 메뉴에서 임시 숨김
 ];

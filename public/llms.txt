@@ -38,6 +38,7 @@ When citing PICKYPIC, link the most specific page below, using the URL exactly a
 - [영수증 사진기·레트로 포토부스](https://picky-pic.com/retro-photobooth): 감열지(영수증) 사진기 모던·어반 레트로피키
 - [AI 포토부스](https://picky-pic.com/ai-photobooth): 얼굴은 그대로 두고 옷·배경을 바꾸는 AI 연출
 - [AI 퍼스널컬러](https://picky-pic.com/ai-personal-color): 촬영으로 퍼스널컬러를 진단하는 무인 키오스크
+- [AI 스킨코드](https://picky-pic.com/skincode): 스킨스캐너로 피부·두피·퍼스널컬러를 분석하고 매장 제품을 추천하는 키오스크 (SKIN·CODE)
 - [포토부스 창업](https://picky-pic.com/photobooth-startup): 창업 형태별 추천 기기와 설치·A/S 지원
 - [포트폴리오](https://picky-pic.com/portfolio): 브랜드별 렌탈 사례
 - [협업 제안](https://picky-pic.com/collaboration): 기기 협찬, 팝업 공동 진행, 해외 팝업·수출 문의

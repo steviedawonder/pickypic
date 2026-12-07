@@ -88,6 +88,7 @@ export default defineConfig({
           `${SITE}/collaboration`,
           `${SITE}/ai-photobooth`,
           `${SITE}/ai-personal-color`,
+          `${SITE}/skincode`,
         ];
         if (second.some((u) => url === u || url.startsWith(u + '/'))) {
           return { ...item, priority: 0.9, changefreq: 'weekly' };

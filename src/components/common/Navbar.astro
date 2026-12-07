@@ -27,6 +27,7 @@ const navI18nKeys = [
   'nav.support',
   'nav.ai',
   'nav.ai_pc',
+  'nav.skincode',
   // 'nav.blog', // 메뉴에서 임시 숨김
 ];
 ---
@@ -42,14 +43,14 @@ const navI18nKeys = [
     </a>
 
     <!-- Desktop Menu + Language Selector -->
-    <div class="hidden items-center gap-8 lg:flex">
-      <ul class="flex items-center gap-5 xl:gap-8">
+    <div class="hidden items-center gap-4 xl:gap-8 lg:flex">
+      <ul class="flex items-center gap-3.5 xl:gap-6 2xl:gap-8">
         {menuItems.map((item, i) => (
           <li>
             <a
               href={item.href}
               class:list={[
-                'relative whitespace-nowrap [html[lang=ja]_&]:whitespace-normal text-base font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1',
+                'relative whitespace-nowrap [html[lang=ja]_&]:whitespace-normal [html[lang=en]_&]:whitespace-normal text-[15px] xl:text-base [html[lang=ja]_&]:text-[14px] font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1',
                 currentPath === item.href || currentPath.startsWith(item.href + '/')
                   ? 'text-black after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-black'
                   : 'text-gray-600',
@@ -74,7 +75,7 @@ const navI18nKeys = [
       </ul>
 
       <!-- Language Selector -->
-      <div class="flex items-center gap-1 text-xs ml-4 border-l border-gray-200 pl-4">
+      <div class="flex items-center gap-1 text-xs xl:ml-4 border-l border-gray-200 pl-3 xl:pl-4">
         <svg class="w-4 h-4 text-gray-500 mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10" />
           <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />

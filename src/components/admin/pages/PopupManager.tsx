@@ -81,6 +81,7 @@ function PopupManager() {
               <option value="/shop">구매문의</option>
               <option value="/ai-photobooth">AI 포토부스</option>
               <option value="/ai-personal-color">AI 퍼스널컬러</option>
+              <option value="/skincode">AI 스킨코드</option>
               <option value="/support">고객지원</option>
             </select>
           </div>
