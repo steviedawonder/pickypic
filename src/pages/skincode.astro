@@ -91,8 +91,9 @@ const steps = [
       </div>
       <div class="device">
         <div class="scanner">
-          <figure><img loading="lazy" src={`${IMG}scanner-front.webp`} width="128" height="493" alt="링 LED 렌즈가 달린 남색 스킨스캐너 정면"><figcaption data-i18n="skc.device.front" set:html={t('skc.device.front')} /></figure>
-          <figure><img loading="lazy" src={`${IMG}scanner-side.webp`} width="378" height="404" alt="초점 휠과 촬영 버튼이 보이는 스킨스캐너 측면"><figcaption data-i18n="skc.device.side" set:html={t('skc.device.side')} /></figure>
+          <figure><img loading="lazy" src={`${IMG}kiosk.jpg`} width="555" height="880" alt="흰 아크릴 거치대에 태블릿을 끼운 스킨코드 키오스크"><figcaption data-i18n="skc.device.kiosk" set:html={t('skc.device.kiosk')} /></figure>
+          <figure><img loading="lazy" src={`${IMG}scanner-side.webp`} width="378" height="404" alt="초점 휠과 촬영 버튼이 보이는 남색 스킨스캐너"><figcaption data-i18n="skc.device.scanner" set:html={t('skc.device.scanner')} /></figure>
+          <figure><img loading="lazy" src={`${IMG}receipt-print.jpg`} width="334" height="1150" alt="분석 점수, 관리 팁, 추천 성분과 제품, QR 코드가 인쇄된 영수증 용지"><figcaption data-i18n="skc.device.receipt" set:html={t('skc.device.receipt')} /></figure>
         </div>
         <div class="parts">
           <div class="part">
@@ -350,11 +351,12 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
 
 /* 기기 구성 */
 .device{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
-.scanner{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:14px;background:var(--paper);border:1.5px solid var(--ink);padding:clamp(20px,3vw,36px)}
-.scanner figure{display:grid;grid-template-rows:1fr auto;gap:12px;justify-items:center;align-items:center;min-width:0}
-.scanner img{max-height:420px;width:auto}
-.scanner figure:first-child img{max-height:440px}
-.scanner figcaption{font-size:13.5px;font-weight:800;color:var(--ink-2);letter-spacing:.02em}
+.scanner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.55fr);gap:clamp(10px,1.6vw,18px);align-items:end;background:#f3f0eb;border:1.5px solid var(--ink);padding:clamp(18px,2.6vw,32px) clamp(14px,2vw,24px)}
+.scanner figure{display:grid;grid-template-rows:1fr auto;gap:12px;justify-items:center;align-items:end;min-width:0;height:100%}
+.scanner img{max-height:380px;width:auto}
+.scanner figure:nth-child(2) img{max-height:200px;margin-bottom:12%}
+.scanner figure:nth-child(3) img{box-shadow:0 6px 14px rgba(0,0,0,.08)}
+.scanner figcaption{font-size:13.5px;font-weight:800;color:var(--ink-2);letter-spacing:.02em;white-space:nowrap}
 .parts{display:grid;border-top:1.5px solid var(--ink)}
 .part{padding:18px 0;border-bottom:1px solid var(--rule)}
 .part h3{display:flex;gap:10px;align-items:baseline}
@@ -436,7 +438,9 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
 }
 @media (max-width:480px){
   .salon,.cols{grid-template-columns:minmax(0,1fr)}
-  .scanner img,.scanner figure:first-child img{max-height:300px}
+  .scanner img{max-height:260px}
+  .scanner figure:nth-child(2) img{max-height:130px}
+  .scanner figcaption{font-size:12px;letter-spacing:0}
   .feat div{grid-template-columns:minmax(0,1fr);gap:0}
   .btn{flex:1 1 100%}
   .modes-chip span{padding-inline:10px;font-size:13px}
