@@ -15,8 +15,9 @@ const enHref = switchTarget(currentPath, 'en');
 
 // The Korean menu links to Korean pages, so it can't be shown on /en/ — an
 // English visitor would click "About" and land on a page they can't read.
-// Add entries here as English pages ship.
-const enNavItems = [{ href: '/en/kickstarter', label: 'Kickstarter', external: false }];
+// Add entries here as English pages ship. While it is empty, the mobile menu
+// bar and hamburger are left out too.
+const enNavItems: typeof navItems = [];
 const menuItems = isEn ? enNavItems : navItems;
 
 const navI18nKeys = [
@@ -75,7 +76,7 @@ const navI18nKeys = [
       </ul>
 
       <!-- Language Selector -->
-      <div class="flex items-center gap-1 text-xs xl:ml-4 border-l border-gray-200 pl-3 xl:pl-4">
+      <div class:list={['flex items-center gap-1 text-xs', menuItems.length > 0 && 'xl:ml-4 border-l border-gray-200 pl-3 xl:pl-4']}>
         <svg class="w-4 h-4 text-gray-500 mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10" />
           <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -125,20 +126,22 @@ const navI18nKeys = [
           <a href={enHref} data-en-switch data-lang="en" class="lang-en-link text-gray-400 font-normal">EN</a>
         )}
       </div>
-      <button
-        id="mobile-menu-btn"
-        class="flex flex-col gap-1.5"
-        aria-label={isEn ? "Open menu" : "메뉴 열기"}
-      >
-        <span class="hamburger-line block h-[2px] w-6 bg-gray-800 transition-all duration-300"></span>
-        <span class="hamburger-line block h-[2px] w-6 bg-gray-800 transition-all duration-300"></span>
-        <span class="hamburger-line block h-[2px] w-4 ml-auto bg-gray-800 transition-all duration-300"></span>
-      </button>
+      {menuItems.length > 0 && (
+        <button
+          id="mobile-menu-btn"
+          class="flex flex-col gap-1.5"
+          aria-label={isEn ? "Open menu" : "메뉴 열기"}
+        >
+          <span class="hamburger-line block h-[2px] w-6 bg-gray-800 transition-all duration-300"></span>
+          <span class="hamburger-line block h-[2px] w-6 bg-gray-800 transition-all duration-300"></span>
+          <span class="hamburger-line block h-[2px] w-4 ml-auto bg-gray-800 transition-all duration-300"></span>
+        </button>
+      )}
     </div>
   </nav>
 
   <!-- Mobile Horizontal Nav -->
-  <div class="mobile-nav-bar lg:hidden">
+  <div class:list={['mobile-nav-bar lg:hidden', menuItems.length === 0 && 'hidden']}>
     <div class="flex gap-6 px-4 py-2.5 overflow-x-auto scrollbar-hide whitespace-nowrap">
       {menuItems.map((item, i) => (
         <a
