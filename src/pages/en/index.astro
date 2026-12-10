@@ -34,8 +34,12 @@ const benefits = [
   },
 ];
 
-const spec = (id: string, label: string) =>
-  products.find((p) => p.id === id)!.specs.find((s) => s.label === label)!.value;
+const skinCodeFacts = [
+  { n: '12', unit: 'skin items', body: 'Moisture, oil, pores, wrinkles, elasticity and more' },
+  { n: '5', unit: 'scalp items', body: 'Follicle density, hair thickness, scalp oil and more' },
+  { n: '8', unit: 'color tones', body: 'Personal color: four seasons split into eight tones' },
+  { n: '5', unit: 'languages', body: 'English, Korean, Japanese, Chinese and French' },
+];
 
 // Height in mm, read out of the Material spec rather than retyped — the scale
 // row is only honest if the numbers come from the same place the spec sheet does.
@@ -60,9 +64,6 @@ const scaleRow = products
     mm: heightMm(p),
   }));
 const tallest = Math.max(...scaleRow.map((s) => s.mm));
-
-const hero = products.find((p) => p.id === 'modern-picky')!;
-const woodColors = hero.woodColors!;
 ---
 
 <BaseLayout
@@ -149,72 +150,27 @@ const woodColors = hero.woodColors!;
   <LogoWall />
 
   <!-- 4. The object -->
-  <section class="py-20 lg:py-30 bg-bg-light">
+  <section class="py-20 lg:py-30 bg-bg-light gs-fade-up">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-        <div class="gs-slide-left">
-          <img
-            src={hero.imageRight}
-            alt="Modern Picky, a solid wood stand-type photo booth"
-            width="1243"
-            height="3616"
-            loading="lazy"
-            decoding="async"
-            class="w-full aspect-[3/4] object-contain bg-white p-8 lg:p-12"
-          />
-        </div>
-
-        <div class="gs-slide-right">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.4em] text-secondary">The object</p>
-          <h2 class="mt-4 font-display font-bold text-[clamp(1.5rem,2.5vw,2.25rem)] tracking-tight text-primary">
-            Every booth is made by hand
-          </h2>
-          <span class="accent-line mt-6"></span>
-          <div class="mt-6 space-y-5 text-secondary leading-relaxed max-w-[62ch]">
-            <p class="leading-relaxed">
-              We are a manufacturer, not a reseller. Every PICKYPIC booth is built by
-              hand in our own workshop in Seoul — the enclosure, the software, the
-              templates.
-            </p>
-            <p class="leading-relaxed">
-              The solid wood models are cut, shaped, and finished by our carpenter. No
-              two booths share the same grain, even within the same model.
-            </p>
-            <p class="leading-relaxed">
-              That is also why we can customize them. Wrapping, lettering, frame
-              layout, on-screen UI — if we built it, we can change it.
-            </p>
-          </div>
-
-          <dl class="mt-10 border-t border-border-light text-sm">
-            {[
-              { k: 'Enclosure', v: spec('modern-picky', 'Material') },
-              { k: 'Capture', v: spec('modern-picky', 'Camera') },
-              { k: 'Power', v: spec('modern-picky', 'Power Consumption') },
-            ].map((row) => (
-              <div class="grid grid-cols-[7rem_1fr] gap-4 border-b border-border-light py-3">
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary pt-0.5">{row.k}</dt>
-                <dd class="text-primary leading-relaxed">{row.v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div class="mt-10">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.4em] text-secondary">Wood finishes</p>
-            <ul class="mt-4 flex flex-wrap gap-6">
-              {woodColors.map((c) => (
-                <li class="flex items-center gap-3">
-                  <span
-                    class="block h-7 w-7 border border-border"
-                    style={`background-color:${c.hex}`}
-                    aria-hidden="true"
-                  ></span>
-                  <span class="text-sm text-secondary">{c.name}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.4em] text-secondary">The object</p>
+      <h2 class="mt-4 font-display font-bold text-[clamp(1.5rem,2.5vw,2.25rem)] tracking-tight text-primary">
+        Every booth is made by hand
+      </h2>
+      <span class="accent-line mt-6"></span>
+      <div class="mt-6 space-y-5 text-secondary leading-relaxed max-w-[62ch]">
+        <p class="leading-relaxed">
+          We are a manufacturer, not a reseller. Every PICKYPIC booth is built by
+          hand in our own workshop in Seoul — the enclosure, the software, the
+          templates.
+        </p>
+        <p class="leading-relaxed">
+          The solid wood models are cut, shaped, and finished by our carpenter. No
+          two booths share the same grain, even within the same model.
+        </p>
+        <p class="leading-relaxed">
+          That is also why we can customize them. Wrapping, lettering, frame
+          layout, on-screen UI — if we built it, we can change it.
+        </p>
       </div>
     </div>
   </section>
@@ -234,34 +190,32 @@ const woodColors = hero.woodColors!;
       </p>
     </div>
 
-    {/* Full-bleed, not max-w-7xl: eight products spanning 310mm to 2350mm at
-        true scale need every pixel of width. It still scrolls below ~1600px,
-        which is honest — that range does not fit on a laptop and pretending it
-        does would mean faking the ratios again. */}
-    {/* scroll-px-* matches the list's px-* gutter; without it the browser
-        re-snaps the row ~1s after load, and that scroll ends Chrome's LCP
-        measurement (the bug that left /rental with no LCP at all). */}
-    <div class="mt-14 overflow-x-auto snap-x snap-mandatory scroll-px-6 lg:scroll-px-8">
-      <ul class="flex items-end gap-4 px-6 lg:gap-5 lg:px-8">
-        {scaleRow.map((m) => (
-          <li class="snap-start shrink-0 min-w-[6.5rem] lg:min-w-[8rem]">
-            {/* Width is intrinsic on purpose: capping it would letterback the tall
-                models and the row would stop being a true size comparison. */}
-            <div class="flex h-[280px] lg:h-[470px] items-end justify-center border-b border-primary">
-              <img
-                src={m.src}
-                alt={`${m.label} outline`}
-                loading="lazy"
-                decoding="async"
-                style={`height:${((m.mm / tallest) * 100).toFixed(1)}%`}
-                class="w-auto"
-              />
-            </div>
-            <p class="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">{m.label}</p>
-            <p class="mt-1 font-stencil text-lg leading-none text-secondary">{m.mm} MM</p>
-          </li>
-        ))}
-      </ul>
+    {/* Same container as the heading, so the first drawing lines up with the
+        text. The row scrolls sideways where it doesn't fit: shrinking it to fit
+        would mean faking the ratios. */}
+    <div class="mx-auto mt-14 max-w-7xl px-6 lg:px-8">
+      <div class="overflow-x-auto snap-x snap-mandatory">
+        <ul class="flex items-end gap-4 lg:gap-3">
+          {scaleRow.map((m) => (
+            <li class="snap-start shrink-0 min-w-[6.5rem] lg:min-w-[8rem]">
+              {/* Width is intrinsic on purpose: capping it would letterback the tall
+                  models and the row would stop being a true size comparison. */}
+              <div class="flex h-[280px] lg:h-[470px] items-end justify-center border-b border-primary">
+                <img
+                  src={m.src}
+                  alt={`${m.label} outline`}
+                  loading="lazy"
+                  decoding="async"
+                  style={`height:${((m.mm / tallest) * 100).toFixed(1)}%`}
+                  class="w-auto"
+                />
+              </div>
+              <p class="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">{m.label}</p>
+              <p class="mt-1 font-stencil text-lg leading-none text-secondary">{m.mm} MM</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -303,11 +257,78 @@ const woodColors = hero.woodColors!;
     </div>
   </section>
 
-  <!-- 7. Why -->
+  <!-- 7. Software. The button goes to the quote form, not /skincode: that page
+       opens in Korean by default. -->
+  <section id="software" class="py-20 lg:py-30 bg-white border-t border-border-light gs-fade-up">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.4em] text-secondary">Software</p>
+          <h2 class="mt-4 font-display font-bold text-[clamp(1.5rem,2.5vw,2.25rem)] tracking-tight text-primary">
+            SKIN·CODE, AI skin and scalp analysis for stores
+          </h2>
+          <div class="mt-6 space-y-5 text-secondary leading-relaxed max-w-[62ch]">
+            <p class="leading-relaxed">
+              Guests hold the skin scanner to each area the screen asks for. The AI
+              scores their skin or scalp and gives them a personal skin code.
+            </p>
+            <p class="leading-relaxed">
+              The kiosk then recommends matching products from your own shelves and
+              prints the result on a receipt. Scanning the QR code on it opens the
+              full report on a phone.
+            </p>
+          </div>
+          <a
+            href="#contact"
+            class="mt-9 inline-flex items-center rounded-none bg-primary px-8 py-3.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+          >
+            Ask about SKIN·CODE
+          </a>
+        </div>
+
+        <ul class="border-t border-border-light divide-y divide-border-light self-start">
+          {skinCodeFacts.map((f) => (
+            <li class="grid grid-cols-[8rem_1fr] gap-4 py-5 items-baseline">
+              <p class="text-sm font-semibold text-primary">
+                <span class="font-stencil text-2xl font-normal leading-none">{f.n}</span> {f.unit}
+              </p>
+              <p class="text-sm text-secondary leading-relaxed">{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <img
+          src="/images/skincode/device.jpg"
+          alt="SKIN·CODE kiosk showing its language selection screen"
+          width="1200"
+          height="883"
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[8/5] object-cover"
+        />
+        <img
+          src="/images/skincode/step-receipt.jpg"
+          alt="Printed SKIN·CODE receipt next to the full report on a phone"
+          width="1200"
+          height="750"
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[8/5] object-cover"
+        />
+      </div>
+      <p class="mt-4 text-xs text-secondary leading-relaxed">
+        Results and products shown are demo data. Results are not a substitute for a medical diagnosis.
+      </p>
+    </div>
+  </section>
+
+  <!-- 8. Why -->
   <section class="py-20 lg:py-30 bg-bg-light gs-fade-up">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
       <h2 class="font-display font-bold text-[clamp(1.5rem,2.5vw,2.25rem)] tracking-tight text-primary mb-12">
-        Why shops keep it on the counter
+        Why Retro Picky
       </h2>
 
       <ul class="border-t border-border-light divide-y divide-border-light">
@@ -324,7 +345,7 @@ const woodColors = hero.woodColors!;
     </div>
   </section>
 
-  <!-- 8. CTA + quote form -->
+  <!-- 9. CTA + quote form -->
   <section id="contact" class="py-20 lg:py-30 bg-white border-t border-border-light gs-fade-up">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-14 lg:gap-20">
@@ -338,6 +359,7 @@ const woodColors = hero.woodColors!;
           </p>
 
           <form id="quote-form" class="space-y-5">
+            <input id="q-campaign" name="utm_campaign" type="hidden" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label for="q-name" class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary mb-2">Your name</label>
@@ -416,6 +438,17 @@ const woodColors = hero.woodColors!;
   const msg = document.getElementById('quote-form-msg')!;
   const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
+  // Kept for the tab: the floating "Get a quote" button reloads /en without the
+  // query string. Storage can be blocked, and that must not break the form.
+  const CAMPAIGN_KEY = 'pickypic-utm-campaign';
+  let campaign = (new URLSearchParams(location.search).get('utm_campaign') ?? '').trim().slice(0, 100);
+  try {
+    if (campaign) sessionStorage.setItem(CAMPAIGN_KEY, campaign);
+    else campaign = sessionStorage.getItem(CAMPAIGN_KEY) ?? '';
+  } catch {}
+  const campaignInput = form?.querySelector<HTMLInputElement>('#q-campaign');
+  if (campaignInput) campaignInput.value = campaign;
+
   function say(text: string, ok: boolean) {
     msg.textContent = text;
     msg.className = 'text-sm ' + (ok ? 'text-primary' : 'text-red-600');
@@ -429,6 +462,9 @@ const woodColors = hero.woodColors!;
     const company = get('#q-company');
     const country = get('#q-country');
     const body = get('#q-message');
+    // First line of the message: the API cuts messages at 2,000 characters.
+    const utmCampaign = get('#q-campaign');
+    const campaignLine = utmCampaign ? 'Campaign: ' + utmCampaign + '\n' : '';
     if (button) button.disabled = true;
 
     try {
@@ -443,7 +479,7 @@ const woodColors = hero.woodColors!;
         contact_email: email,
         company_name: company || '-',
         country,
-        message: esc(body || '-').replace(/\n/g, '<br>'),
+        message: esc(campaignLine + (body || '-')).replace(/\n/g, '<br>'),
       }, 'DiKfjM0kSilVVTle_');
 
       // Conversion signal for GTM/GA4 — event metadata only, no form contents.
@@ -467,7 +503,7 @@ const woodColors = hero.woodColors!;
               name,
               email,
               company,
-              message: 'Country: ' + country + '\n\n' + body + '\n\n[from /en/ quote form]',
+              message: campaignLine + 'Country: ' + country + '\n\n' + body + '\n\n[from /en/ quote form]',
               language: 'en',
             },
           }),
