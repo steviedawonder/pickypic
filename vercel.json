@@ -110,6 +110,16 @@
       "statusCode": 301
     },
     {
+      "source": "/en/kickstarter",
+      "destination": "/en",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/kickstarter/",
+      "destination": "/en",
+      "statusCode": 301
+    },
+    {
       "source": "/ai-personal-color/detail",
       "destination": "/ai-personal-color",
       "statusCode": 301

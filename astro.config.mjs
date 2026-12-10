@@ -73,7 +73,6 @@ export default defineConfig({
           `${SITE}/retro-photobooth`,
           `${SITE}/en/singapore-photobooth`,
           `${SITE}/en`,
-          `${SITE}/en/kickstarter`,
         ];
         if (top.includes(url)) {
           return { ...item, priority: 1.0, changefreq: 'weekly' };
