@@ -11,6 +11,8 @@ export const company = {
   phoneE164: '+82-2-338-9181',
   phoneTel: 'tel:+82-2-338-9181',
   email: 'pickypic.photobooth@gmail.com',
+  // Overseas inquiries (/en pages): shown there and used as the quote form's recipient.
+  emailOverseas: 'pickyglobal@gmail.com',
   partnerEmail: 'pickypic.marketing@gmail.com',
   address: '서울특별시 성동구 성수이로18길 31, 풍림테크원 205,206호',
   // Romanised for /en/ — a US B2B buyer checking a supplier should be able to

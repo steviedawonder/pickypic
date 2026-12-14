@@ -395,7 +395,7 @@ const tallest = Math.max(...scaleRow.map((s) => s.mm));
 
           <p class="mt-8 text-sm text-secondary leading-relaxed max-w-[62ch]">
             We ship worldwide from Seoul, with full export documentation. Prefer email?
-            <a href={`mailto:${company.email}?subject=PICKYPIC%20enquiry`} class="underline hover:no-underline">{company.email}</a>
+            <a href={`mailto:${company.emailOverseas}?subject=PICKYPIC%20enquiry`} class="underline hover:no-underline">{company.emailOverseas}</a>
           </p>
         </div>
 
@@ -409,7 +409,7 @@ const tallest = Math.max(...scaleRow.map((s) => s.mm));
             <div>
               <dt class="text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary-light">Email</dt>
               <dd class="mt-2">
-                <a href={`mailto:${company.email}`} class="text-primary underline hover:no-underline">{company.email}</a>
+                <a href={`mailto:${company.emailOverseas}`} class="text-primary underline hover:no-underline">{company.emailOverseas}</a>
               </dd>
             </div>
             <div>
@@ -463,10 +463,12 @@ const tallest = Math.max(...scaleRow.map((s) => s.mm));
       // Same EmailJS service/template as /rental (free plan = 2 templates max).
       // `overseas: true` switches the template to its English layout and the
       // "[Overseas Inquiry]" subject; rental never sends it, so it's unaffected.
+      // The template's To Email is {{to_email}}, so each form names its inbox.
       const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
       const emailjs = await import('@emailjs/browser');
       await emailjs.default.send('service_lo0iveb', 'template_zyud66s', {
         overseas: true,
+        to_email: 'pickyglobal@gmail.com',
         contact_name: name,
         contact_email: email,
         company_name: company || '-',
@@ -510,7 +512,7 @@ const tallest = Math.max(...scaleRow.map((s) => s.mm));
     } catch {
       const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
       dataLayer.push({ event: 'form_error', form_id: 'overseas_quote', error_type: 'emailjs' });
-      say('Something went wrong. Please email pickypic.photobooth@gmail.com instead.', false);
+      say('Something went wrong. Please email pickyglobal@gmail.com instead.', false);
     } finally {
       if (button) button.disabled = false;
     }

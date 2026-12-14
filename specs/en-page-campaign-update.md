@@ -66,3 +66,4 @@
 - 375px에서 페이지가 7px 넘친다. 수정 전 운영 페이지도 같은 폭에서 56px 넘쳤고, Software 섹션에는 넘치는 요소가 없다.
 - 2026-12-10 추가 요청: 영문 페이지의 Kickstarter 링크(헤더·모바일 메뉴·첫 화면 버튼·푸터)를 모두 뺐다. 영문 메뉴가 비어 모바일 메뉴 줄과 햄버거 버튼도 숨긴다. 이어서 `/en/kickstarter` 페이지도 지우고 `/en`으로 301 이동시킨다(`vercel.json`).
 - Follow-ups: 배포 후 운영 화면과 숨은 필드 값 확인
+- 2026-12-14 추가 요청: `/en` 문의 메일 수신처를 pickyglobal@gmail.com으로 바꾼다. EmailJS 템플릿은 렌탈문의와 같이 쓰므로 폼마다 `to_email`을 보내고(영문 pickyglobal, 렌탈 pickypic.photobooth), 템플릿의 To Email을 `{{to_email}}`로 바꾼다(EmailJS 대시보드, 배포 후). `/en` 화면과 영문 푸터의 이메일도 pickyglobal로 바꿨다. 구조화 데이터의 회사 이메일은 그대로.
