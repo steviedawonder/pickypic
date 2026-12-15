@@ -88,10 +88,12 @@ function updateLangSelector(lang: Lang): void {
   });
 }
 
-// SHOP 메뉴 비공개 처리 — 항상 숨김
-function updateShopVisibility(_lang?: Lang): void {
+// SHOP shows whenever the in-page language is EN, wherever the visitor is.
+// The /en/ landing pages keep their own menu, so it stays hidden there.
+function updateShopVisibility(lang?: Lang): void {
+  const show = (lang ?? getCurrentLang()) === 'en' && !window.location.pathname.startsWith('/en');
   document.querySelectorAll<HTMLElement>('.shop-nav-item').forEach((el) => {
-    el.classList.add('hidden');
+    el.classList.toggle('hidden', !show);
   });
 }
 
