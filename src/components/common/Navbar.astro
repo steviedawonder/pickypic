@@ -45,13 +45,16 @@ const navI18nKeys = [
 
     <!-- Desktop Menu + Language Selector -->
     <div class="hidden items-center gap-4 xl:gap-8 lg:flex">
-      <ul class="flex items-center gap-3.5 xl:gap-6 2xl:gap-8">
+      {/* English and Japanese labels are longer: from xl up they stay on one line
+          with a slightly smaller font and gap (measured to fit at 1280px);
+          below xl they still wrap, since one line would need ~12px text. */}
+      <ul class="flex items-center gap-3.5 xl:gap-6 2xl:gap-8 xl:[html[lang=en]_&]:gap-4 xl:[html[lang=ja]_&]:gap-4 2xl:[html[lang=en]_&]:gap-8 2xl:[html[lang=ja]_&]:gap-8">
         {menuItems.map((item, i) => (
           <li>
             <a
               href={item.href}
               class:list={[
-                'relative whitespace-nowrap [html[lang=ja]_&]:whitespace-normal [html[lang=en]_&]:whitespace-normal text-[15px] xl:text-base [html[lang=ja]_&]:text-[14px] font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1',
+                'relative whitespace-nowrap [html[lang=ja]_&]:whitespace-normal [html[lang=en]_&]:whitespace-normal xl:[html[lang=ja]_&]:whitespace-nowrap xl:[html[lang=en]_&]:whitespace-nowrap text-[15px] xl:text-base xl:[html[lang=en]_&]:text-[15px] 2xl:[html[lang=en]_&]:text-base [html[lang=ja]_&]:text-[14px] font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1',
                 currentPath === item.href || currentPath.startsWith(item.href + '/')
                   ? 'text-black after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-black'
                   : 'text-gray-600',
@@ -68,7 +71,7 @@ const navI18nKeys = [
         <li class="shop-nav-item hidden">
           <a
             href="/shop"
-            class="relative text-base font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1 text-gray-600"
+            class="relative whitespace-nowrap text-[15px] xl:text-base xl:[html[lang=en]_&]:text-[15px] 2xl:[html[lang=en]_&]:text-base font-medium tracking-wide transition-colors duration-300 hover:text-black pb-1 text-gray-600"
           >
             SHOP
           </a>
