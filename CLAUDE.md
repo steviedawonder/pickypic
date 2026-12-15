@@ -83,6 +83,6 @@ Dashboard, BlogList, BlogEditor, PortfolioManager, FAQManager, CategoryManager, 
 2. **배포 후 실제 테스트** — 로컬 성공 ≠ 프로덕션 성공. picky-pic.com에서 직접 확인
 3. **Vercel 프로젝트 중복 금지** — `steviedawonder/pickypic` 레포는 picky-pic 프로젝트에만 연결
 4. **하드코딩 → Sanity 마이그레이션** — company.ts는 폴백용, 실제 데이터는 Sanity 관리
-5. **pickyglobal.com은 별도 사이트** — 그누보드 쇼핑몰. 이 프로젝트와 절대 연결/리다이렉트 금지
+5. **pickyglobal.com은 별도 사이트** — 그누보드 쇼핑몰. 이 프로젝트와 절대 연결/리다이렉트 금지. 단, 한국어 사이트를 EN으로 바꿨을 때 메뉴에 나오는 SHOP(`/shop`이 iframe으로 보여줌)은 예외(2026-12-15 대표 결정)
 6. **고객정보 문서는 `private.` ID 필수** — Sanity 데이터셋이 Public(Free 플랜은 Private 불가)이라 일반 ID 문서는 누구나 조회 가능. 문의·협업처럼 개인정보가 든 문서는 `_id: private.<uuid>`로 만들어야 토큰 없이는 안 보임
 7. **siteSettings에 비밀값 저장 금지** — 같은 이유로 누구나 읽을 수 있음. 웹훅 URL·비밀키는 서버 환경변수로 (Slack 웹훅·reCAPTCHA 비밀키 칸은 그래서 관리자 화면에서 뺐음)
