@@ -345,147 +345,75 @@ const graph: Node[] = [
       import '../i18n/i18n';
     </script>
 
-    <!-- GSAP ScrollTrigger -->
+    <!-- Scroll reveal (gs-* classes) -->
     <script>
-      import { gsap } from 'gsap';
-      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      // Replaces GSAP + ScrollTrigger (~45 KB gzip on every page) with the
+      // browser's own IntersectionObserver and CSS transitions. Distances,
+      // durations and curves match the old tweens; like before, each element
+      // reveals once, when its top reaches 85% of the viewport.
+      const OUT_CUBIC = 'cubic-bezier(0.215, 0.61, 0.355, 1)'; // GSAP power3.out
+      const OUT_QUAD = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'; // GSAP power2.out
 
-      gsap.registerPlugin(ScrollTrigger);
+      type Motion = { from: () => string; duration: number; ease: string };
+      const MOTIONS: Record<string, Motion> = {
+        '.gs-fade-up': { from: () => 'translateY(60px)', duration: 1, ease: OUT_CUBIC },
+        '.gs-fade-in': { from: () => '', duration: 1.2, ease: OUT_QUAD },
+        '.gs-slide-left': { from: () => `translateX(${window.innerWidth >= 768 ? -80 : -40}px)`, duration: 1, ease: OUT_CUBIC },
+        '.gs-slide-right': { from: () => 'translateX(80px)', duration: 1, ease: OUT_CUBIC },
+        '.gs-scale-in': { from: () => 'scale(0.9)', duration: 1.2, ease: OUT_QUAD },
+      };
+      const STAGGER: Motion = { from: () => 'translateY(40px)', duration: 0.8, ease: OUT_CUBIC };
+
+      function hide(el: HTMLElement, transform: string) {
+        el.style.opacity = '0';
+        if (transform) el.style.transform = transform;
+      }
+
+      // The inline transition is dropped once it has run, so the element's own
+      // hover transitions apply again afterwards.
+      function show(el: HTMLElement, { duration, ease }: Motion, delay = 0) {
+        el.style.transition = `opacity ${duration}s ${ease} ${delay}s, transform ${duration}s ${ease} ${delay}s`;
+        el.style.opacity = '';
+        el.style.transform = '';
+        setTimeout(() => { el.style.transition = ''; }, (duration + delay) * 1000 + 50);
+      }
 
       function initAnimations() {
-        // Only what starts below the fold is animated. A fromTo() on a visible
-        // heading or hero image set it to opacity 0 until this bundle ran, so
-        // the first thing on screen appeared late and LCP was timed from the
-        // end of the tween. Rects are all read up front, before any tween
-        // writes styles, so this costs one layout instead of one per element.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Only what starts below the fold is animated. Hiding a visible heading
+        // or hero image until this script ran made the first thing on screen
+        // appear late and delayed LCP. Rects are all read before any style is
+        // written, so this costs one layout instead of one per element.
         const vh = window.innerHeight;
         const belowFold = (selector: string) =>
-          gsap.utils.toArray<HTMLElement>(selector).filter((el) => el.getBoundingClientRect().top >= vh);
-        const [fadeUp, fadeIn, slideLeft, slideRight, scaleIn, staggered] = [
-          '.gs-fade-up', '.gs-fade-in', '.gs-slide-left', '.gs-slide-right', '.gs-scale-in', '.gs-stagger',
-        ].map(belowFold);
+          Array.from(document.querySelectorAll<HTMLElement>(selector)).filter((el) => el.getBoundingClientRect().top >= vh);
+        const groups = Object.entries(MOTIONS).map(([selector, motion]) => [belowFold(selector), motion] as const);
+        const staggered = belowFold('.gs-stagger');
 
-        // Fade up
-        fadeUp.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, y: 60 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
+        const reveals = new Map<Element, () => void>();
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            io.unobserve(entry.target);
+            reveals.get(entry.target)?.();
+            reveals.delete(entry.target);
+          }
+        }, { rootMargin: '0px 0px -15% 0px' });
 
-        // Fade in
-        fadeIn.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0 },
-            {
-              opacity: 1,
-              duration: 1.2,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Slide left
-        slideLeft.forEach((el) => {
-          const element = el as HTMLElement;
-          const xOffset = window.innerWidth >= 768 ? -80 : -40;
-          gsap.fromTo(
-            element,
-            { opacity: 0, x: xOffset },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Slide right
-        slideRight.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, x: 80 },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Scale in
-        scaleIn.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, scale: 0.9 },
-            {
-              opacity: 1,
-              scale: 1,
-              duration: 1.2,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Stagger children
-        staggered.forEach((el) => {
-          const element = el as HTMLElement;
-          const children = element.children;
-          gsap.fromTo(
-            children,
-            { opacity: 0, y: 40 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: 'power3.out',
-              stagger: 0.1,
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
+        for (const [elements, motion] of groups) {
+          for (const el of elements) {
+            hide(el, motion.from());
+            reveals.set(el, () => show(el, motion));
+            io.observe(el);
+          }
+        }
+        for (const el of staggered) {
+          const children = Array.from(el.children) as HTMLElement[];
+          children.forEach((child) => hide(child, STAGGER.from()));
+          reveals.set(el, () => children.forEach((child, i) => show(child, STAGGER, i * 0.1)));
+          io.observe(el);
+        }
       }
 
       document.addEventListener('DOMContentLoaded', initAnimations);

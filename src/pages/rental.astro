@@ -84,6 +84,9 @@ const rentalProducts = [
   { image: '/images/rental/rental-8.jpg', labelKo: '부스 타입 _ 아웃도어피키', labelEn: 'Booth _ Outdoor Picky' },
   { image: '/images/rental/rental-9.jpg', labelKo: '부스 타입 _ 에어피키', labelEn: 'Booth _ Air Picky' },
 ];
+// Display-sized WebP copies of each JPG, made by scripts/build-web-images.mjs.
+const rentalWeb = (jpg: string, w: number) =>
+  jpg.replace('/rental/rental-', '/rental/web/rental-').replace('.jpg', `-${w}.webp`);
 ---
 
 <BaseLayout
@@ -127,7 +130,9 @@ const rentalProducts = [
             <article class="flex-shrink-0 w-[calc(50%-8px)] sm:w-[300px] lg:w-[320px] snap-start">
               <div class="overflow-hidden bg-bg-light mb-2 rounded-sm">
                 <img
-                  src={product.image}
+                  src={rentalWeb(product.image, 600)}
+                  srcset={`${rentalWeb(product.image, 360)} 360w, ${rentalWeb(product.image, 600)} 600w`}
+                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 300px, calc(50vw - 32px)"
                   alt={`피키픽 포토부스 렌탈 ${product.labelKo} — ${product.labelEn}`}
                   class="w-full h-auto transition-transform duration-500 hover:scale-105"
                   loading={i < 4 ? 'eager' : 'lazy'}

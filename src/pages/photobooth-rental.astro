@@ -91,9 +91,9 @@ const faqItems = [
         <!-- Stand type -->
         <div class="bg-white rounded-lg overflow-hidden">
           <div class="booth-carousel relative aspect-[4/3] overflow-hidden" data-interval="3000">
-            <img src="/images/products/modern-picky-photo.webp" alt="피키픽 모던피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-100 transition-opacity duration-700" />
-            <img src="/images/products/classic-picky-photo.webp" alt="피키픽 클래식피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
-            <img src="/images/products/urban-picky-photo.webp" alt="피키픽 어반피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
+            <img src="/images/products/web/modern-picky-photo.webp" alt="피키픽 모던피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-100 transition-opacity duration-700" />
+            <img src="/images/products/web/classic-picky-photo.webp" alt="피키픽 클래식피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
+            <img src="/images/products/web/urban-picky-photo.webp" alt="피키픽 어반피키 스탠드형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
           </div>
           <div class="p-6 lg:p-8">
             <h3 class="text-lg font-bold text-primary mb-3" data-i18n="rental_page.stand.title">스탠드형 포토부스</h3>
@@ -111,7 +111,7 @@ const faqItems = [
         <div class="bg-white rounded-lg overflow-hidden">
           <div class="booth-carousel relative aspect-[4/3] overflow-hidden" data-interval="3500">
             <img src="/images/products/modern-mini-picky-photo.webp" alt="피키픽 모던미니피키 테이블형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-100 transition-opacity duration-700" />
-            <img src="/images/products/urban-mini-picky-photo.webp" alt="피키픽 어반미니피키 테이블형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
+            <img src="/images/products/web/urban-mini-picky-photo.webp" alt="피키픽 어반미니피키 테이블형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
             <img src="/images/products/modern-retro-picky-photo.webp" alt="피키픽 모던레트로피키 테이블형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
             <img src="/images/products/urban-retro-picky-photo.webp" alt="피키픽 어반레트로피키 테이블형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
           </div>
@@ -131,8 +131,8 @@ const faqItems = [
         <!-- Booth type -->
         <div class="bg-white rounded-lg overflow-hidden">
           <div class="booth-carousel relative aspect-[4/3] overflow-hidden" data-interval="4000">
-            <img src="/images/products/outdoor-picky-photo.webp" alt="피키픽 아웃도어피키 부스형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-100 transition-opacity duration-700" />
-            <img src="/images/products/air-picky-photo.webp" alt="피키픽 에어피키 부스형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
+            <img src="/images/products/web/outdoor-picky-photo.webp" alt="피키픽 아웃도어피키 부스형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-100 transition-opacity duration-700" />
+            <img src="/images/products/web/air-picky-photo.webp" alt="피키픽 에어피키 부스형 포토부스" class="booth-slide absolute inset-0 w-full h-full object-contain bg-gray-50 opacity-0 transition-opacity duration-700" loading="lazy" />
           </div>
           <div class="p-6 lg:p-8">
             <h3 class="text-lg font-bold text-primary mb-3" data-i18n="rental_page.booth.title">부스형 포토부스</h3>
@@ -252,7 +252,7 @@ const faqItems = [
   </div>
 
   <script id="products-data" type="application/json" set:html={JSON.stringify(
-    products.map(p => ({ id: p.id, name: p.name, nameKo: p.nameKo, type: p.type, imageLeft: p.imageLeft, imageRight: p.imageRight, specs: p.specs }))
+    products.map(p => ({ id: p.id, name: p.name, nameKo: p.nameKo, type: p.type, imageLeft: p.imageLeftWeb ?? p.imageLeft, imageRight: p.imageRightWeb ?? p.imageRight, specs: p.specs }))
   )} />
 </BaseLayout>
 

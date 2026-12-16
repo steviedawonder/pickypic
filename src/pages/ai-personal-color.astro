@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
+import '../styles/ai-fonts.css';
 
 // Korean URL only — EN/JP are the in-page data-i18n swap, so it stays out of i18nPairs.
 const faqItems = [
@@ -26,10 +27,6 @@ const swatches = [
   ogImageWidth={1200}
   ogImageHeight={677}
 >
-  {/* Page-only display fonts (Archivo, Gothic A1); the shared fonts are self-hosted by BaseLayout. */}
-  <link slot="head" rel="preconnect" href="https://fonts.googleapis.com" />
-  <link slot="head" rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Gothic+A1:wght@400;500;700;800;900&display=swap" />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "FAQPage",

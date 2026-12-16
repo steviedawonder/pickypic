@@ -34,10 +34,10 @@ const boothByScale = [
     booths: ['Modern Mini Picky', 'Urban Mini Picky', 'Modern Retro Picky', 'Modern Picky', 'Classic Picky', 'Urban Picky'],
     images: [
       '/images/products/modern-mini-picky-photo.webp',
-      '/images/products/urban-mini-picky-photo.webp',
+      '/images/products/web/urban-mini-picky-photo.webp',
       '/images/products/modern-retro-picky-photo.webp',
-      '/images/products/modern-picky-photo.webp',
-      '/images/products/classic-picky-photo.webp',
+      '/images/products/web/modern-picky-photo.webp',
+      '/images/products/web/classic-picky-photo.webp',
     ],
   },
   {
@@ -46,10 +46,10 @@ const boothByScale = [
     description: '대형 팝업스토어, 전시, 페스티벌에 적합합니다. 스탠드형과 부스형을 함께 배치하면 대기 시간을 줄이고, 독립된 포토존으로 몰입감 있는 브랜드 경험을 제공합니다.',
     booths: ['Modern Picky', 'Classic Picky', 'Urban Picky', 'Outdoor Picky', 'Air Picky'],
     images: [
-      '/images/products/modern-picky-photo.webp',
-      '/images/products/urban-picky-photo.webp',
-      '/images/products/outdoor-picky-photo.webp',
-      '/images/products/air-picky-photo.webp',
+      '/images/products/web/modern-picky-photo.webp',
+      '/images/products/web/urban-picky-photo.webp',
+      '/images/products/web/outdoor-picky-photo.webp',
+      '/images/products/web/air-picky-photo.webp',
     ],
   },
 ];
@@ -311,7 +311,7 @@ const faqItems = [
   <section class="bg-bg-muted py-16 lg:py-24">
     <div class="mx-auto max-w-7xl px-6 lg:px-8 text-center">
       <h2 class="text-2xl lg:text-3xl font-bold text-primary mb-4 gs-fade-up" data-i18n="popup.partners.title">
-        성공 사례 · 파트너 브랜드
+        함께한 브랜드 파트너
       </h2>
       <p class="text-secondary mb-10 max-w-2xl mx-auto gs-fade-up">
         PICKYPIC은 다양한 산업군의 브랜드 팝업스토어에서 포토부스를 운영하며 검증된 성과를 만들어 왔습니다.
@@ -342,7 +342,7 @@ const faqItems = [
   <section class="bg-white py-16 lg:py-24">
     <div class="mx-auto max-w-3xl px-6 lg:px-8 text-center gs-fade-up">
       <h2 class="text-2xl lg:text-3xl font-bold text-primary mb-4" data-i18n="popup.cta.title">
-        팝업스토어 포토부스, 지금 문의하세요
+        팝업스토어 포토부스 문의하기
       </h2>
       <p class="text-secondary mb-8 leading-relaxed">
         행사 일정과 컨셉을 알려주시면 최적의 포토부스와 커스터마이징 방안을 제안드립니다.<br />
@@ -354,7 +354,7 @@ const faqItems = [
           class="inline-flex items-center justify-center px-8 py-3 bg-primary text-white font-semibold rounded-full hover:bg-primary/90 transition-colors text-sm"
           data-i18n="popup.cta.rental"
         >
-          견적 문의하기
+          렌탈 문의하기
         </a>
         <a
           href="/collaboration"
@@ -402,7 +402,7 @@ const faqItems = [
     </div>
   </div>
   <script id="products-data" type="application/json" set:html={JSON.stringify(
-    products.map(p => ({ id: p.id, name: p.name, nameKo: p.nameKo, type: p.type, imageLeft: p.imageLeft, imageRight: p.imageRight, specs: p.specs }))
+    products.map(p => ({ id: p.id, name: p.name, nameKo: p.nameKo, type: p.type, imageLeft: p.imageLeftWeb ?? p.imageLeft, imageRight: p.imageRightWeb ?? p.imageRight, specs: p.specs }))
   )} />
 </BaseLayout>
 

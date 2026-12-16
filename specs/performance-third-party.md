@@ -1,6 +1,6 @@
 # 모바일 성능 개선 (외부 스크립트 · 글꼴 · 번들 · 이미지)
 
-> Status: 🔵 implemented — 1단계 (2026-12-16, 배포 전) · 2단계는 🟡 draft · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 1-4
+> Status: 🔵 implemented — 1단계 (2026-12-16, PR #47) · 2단계 🔵 implemented (2026-12-16, 배포 전) · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 1-4
 
 ## 1. Problem
 2026-12-16 Lighthouse 모바일 측정에서 주요 페이지 8곳의 성능 점수는 43~51점, LCP는 6.1~10.5초다. Google "좋음" 기준은 2.5초다. CLS는 0으로 해결됐다. 원인은 네 가지다.
@@ -24,10 +24,29 @@
   - GTM 안의 픽셀(`1403…`)은 `specs/conversion-tracking.md` 9장 D-2(Window 로드됨)로 늦춘다.
 - **Meta 픽셀 중복 제거**: 관리자 Head Meta Tags 칸 정리(사장님 작업, 트래킹 스펙 2장 3번).
 
-**2단계 (다음 작업, 🟡 draft)**
-- i18n 사전을 언어별로 나눈다. ko 방문자는 사전을 받지 않는다. 먼저 ko 사전과 서버 HTML이 다른 약 15곳(10월 리포트)을 맞춘다.
-- GSAP를 CSS 전환 + IntersectionObserver로 바꾼다.
-- `/rental` `rental-*.jpg`와 랜딩 3곳의 큰 이미지를 표시 크기 WebP + `srcset`으로 바꾼다.
+**2단계 (🔵 implemented, 2026-12-16 사장님 진행 요청)**
+- **번역 사전 언어별 분리** (`src/i18n/`)
+  - `translations.ts`를 `locales/ko.ts`·`en.ts`·`jp.ts`로 나눈다. `translations.ts`는 세 파일을 합쳐 지금과 같은 `translations`·`t`를 내보낸다. 서버 쪽(`serverT`, `skincode.astro`)은 바뀌지 않는다.
+  - 브라우저 스크립트(`i18n.ts`)는 고른 언어의 사전만 동적 `import()`로 받는다. 한국어 방문자는 사전을 받지 않는다. 서버 HTML이 이미 한국어이기 때문이다.
+  - 한국어로 되돌릴 때는 처음 번역하기 직전의 원래 내용(글자, placeholder, aria-label)을 기억해 두었다가 되살린다. 그래서 ko 사전 자체가 브라우저에 필요 없다.
+  - en·jp 사전에 없는 키는 원래 한국어를 둔다. 지금도 ko 사전으로 대신 보여 주므로 동작이 같다.
+  - **ko 사전과 서버 HTML이 다른 곳을 먼저 맞춘다.** 지금은 브라우저가 ko 사전으로 덮어쓰므로 방문자는 사전 문구를 본다. 바꾼 뒤에는 HTML 문구가 보이므로, 보이는 문구가 그대로 남도록 HTML을 사전 문구로 고친다. 2026-12-16 빌드를 비교한 결과 7곳이다.
+    - `corporate.booths.title`, `corporate.cta.title`, `corporate.process.title`
+    - `popup.cta.rental`, `popup.cta.title`, `popup.partners.title`
+    - `retro.cta.products`
+    - 띄어쓰기 1곳(`collab.form_desc` "맞춰작성")
+  - 예외 1곳: `/rental` 설치 장소 placeholder. HTML의 "EX) 더현대서울 00층 등"은 2026-04-16 폼 개선 때 새로 넣은 문구인데, 사전의 옛 문구("설치 장소 주소를 입력해주세요")에 가려 한 번도 보이지 않았다. HTML 쪽을 살리고 ko 사전을 그에 맞춘다.
+  - `/rental` 폼에서 사전에 없는 17개 키(방문 경로 선택지, "미정" 안내 문구, 일정 placeholder 2개)에 en·jp 번역을 넣는다. 지금은 EN·JP로 바꿔도 한국어로 남는다.
+- **GSAP 제거**: `BaseLayout`의 GSAP + ScrollTrigger를 IntersectionObserver와 CSS transition으로 바꾸고 `gsap` 패키지를 뺀다.
+  - 클래스(`gs-fade-up` 등 6종), 대상(첫 화면 아래 요소만), 시작 지점(요소 위쪽이 화면 85%에 닿을 때, 한 번만), 이동 거리·시간·감속 곡선은 지금과 같게 둔다.
+  - `prefers-reduced-motion: reduce`이면 애니메이션 없이 바로 보인다.
+- **이미지**
+  - 랜딩 3곳(`/photobooth-rental`, `/popup-photobooth`, `/corporate-event`)과 `/en`의 제품 사진, 그리고 제품 팝업의 사진은 이미 만들어 둔 `public/images/products/web/*-photo.webp`(높이 960px)를 쓴다. 작은 원본만 있는 모델은 그대로 둔다.
+  - `/rental` 제품 카드의 `rental-*.jpg`는 `scripts/build-web-images.mjs`로 `public/images/rental/web/rental-N-{360,600}.webp`를 만들고 `srcset`·`sizes`로 쓴다.
+  - 원본 JPG는 이미지 사이트맵·`/en/singapore-photobooth`·OG가 가리키므로 지우지 않는다.
+- **AI 페이지 전용 글꼴 자체 호스팅**: 4곳의 Google Fonts `<link>`와 preconnect를 지운다.
+  - Archivo(너비 112%, 굵기 800)는 `@fontsource-variable/archivo`의 가변 글꼴 파일을 쓴다. `src/styles/ai-fonts.css`에서 이름을 `Archivo` 그대로 두고 굵기 800·너비 112%로 고정한 `@font-face`를 직접 선언한다. Google은 이 한 가지 모양만 보냈기 때문에, 다른 굵기를 요청한 곳(`.arrow`, FAQ `+` 등)도 이 모양으로 보였다. 값을 고정해야 지금처럼 보인다. 라틴 파일이 90KB로 Google 파일(37KB)보다 크지만, 렌더링을 막지 않는 늦은 로드라서 받아들인다.
+  - Gothic A1(400·500·700·800·900)은 `@fontsource/gothic-a1`의 굵기별 CSS로 바꾼다. 글꼴 이름은 같다.
 
 **결정 사항 (2026-12-16)**
 - 픽셀 지연 로드에 동의함. 바로 이탈한 방문자가 리타기팅 모수에서 조금 빠질 수 있는 것은 감수한다.
@@ -52,11 +71,14 @@
 - [x] AC-7: `npm run build`가 성공한다.
 - [ ] AC-8: (배포 후) 운영 Lighthouse 모바일 3회 중앙값을 다시 재서 8장에 기록한다. 목표는 텍스트 LCP 페이지 4곳의 성능 점수 +10 이상이다.
 
-**2단계 (다음 작업)**
-- [ ] AC-9: ko 방문자의 홈 JS 전송량이 작업 전보다 100KB(gzip) 이상 줄어든다.
-- [ ] AC-10: JP·EN 전환 후 본문·메뉴·푸터에 한글이 남지 않는다(고유명사 제외).
-- [ ] AC-11: 스크롤 애니메이션이 있던 섹션이 첫 화면 밖에서 한 번 나타난다. `prefers-reduced-motion`이면 애니메이션 없이 보인다.
-- [ ] AC-12: 8개 페이지 모바일 성능 점수가 모두 70 이상이다.
+**2단계**
+- [x] AC-9: ko 방문자가 홈에서 받는 자체 JS가 작업 전보다 100KB(gzip) 이상 줄어든다. 번역 사전 약 58KB, GSAP 약 45KB가 대상이다.
+- [x] AC-10: JP·EN 전환 후 본문·메뉴·푸터에 한글이 남지 않는다(고유명사 제외).
+- [x] AC-11: 스크롤 애니메이션이 있던 섹션이 첫 화면 밖에서 한 번 나타난다. `prefers-reduced-motion`이면 애니메이션 없이 보인다.
+- [ ] AC-12: 1단계와 같은 조건(로컬, 3회 중앙값)에서 4개 페이지의 성능 점수가 1단계 뒤보다 오른다. "8개 페이지 70점 이상"은 GTM 작업(트래킹 스펙 9장) 뒤 운영 측정으로 판단한다. GTM·Facebook이 남아 있는 한 로컬에서는 닿기 어렵다.
+- [x] AC-13: 한국어 화면의 문구가 작업 전과 같다. 위 7곳과 placeholder 1곳 외에는 빌드 HTML과 ko 사전이 같다(비교 스크립트로 확인).
+- [x] AC-14: `/rental` 제품 카드와 랜딩 3곳 제품 사진의 이미지 전송량이 줄고, 화면 비율·크기는 같다.
+- [x] AC-15: AI 페이지 4곳 HTML에 `fonts.googleapis.com` 참조가 없고, Archivo(넓은 폭)와 Gothic A1이 같은 모양으로 보인다.
 
 ## 5. Non-functional requirements
 - **측정**: 작업 전후를 같은 PC·같은 명령으로 3회씩 측정한다. 배포 4주 뒤 Search Console CWV(실사용자)를 확인한다.
@@ -74,6 +96,10 @@
 - AC-5, 6: 작업 전·후 빌드를 같은 로컬 정적 서버로 띄우고 Lighthouse 모바일 3회씩 측정한다.
 - AC-7: 빌드
 - 회귀: 언어 전환, 렌탈 폼, 홈 히어로 슬라이더, 관리자 블로그 에디터 글꼴 목록
+- AC-9: 홈을 ko로 열었을 때 받는 `/_astro/*.js` 합계(gzip)를 작업 전후로 비교한다.
+- AC-10: 주요 페이지에서 JP·EN으로 바꾼 뒤 `[data-i18n]` 글자에 한글이 남는지 스크립트로 센다. 다시 KO로 돌렸을 때 처음 HTML과 같은지도 확인한다.
+- AC-11: 홈·랜딩에서 스크롤 시 나타나는지 보고, reduced-motion 에뮬레이션에서 바로 보이는지 확인한다.
+- AC-13: 빌드 HTML과 ko 사전 비교 스크립트(줄바꿈 태그 무시)
 
 ## 8. Implementation notes / 측정 기록
 - Key files: `src/layouts/BaseLayout.astro`(Fontsource import, Google Fonts 링크 제거, `__afterIdle`/`__loadScript`, Meta·Kakao·네이버 지연 로드), `src/styles/global.css`(`--font-sans`, `--font-display`), 인라인 `Montserrat` 6곳(`corporate-event`, `photobooth-rental`, `popup-photobooth`, `rental`), AI 페이지 4곳 `--f-kr`, 관리자 에디터 글꼴 옵션 2곳, `package.json`(`@fontsource-variable/noto-sans-kr` 5.3.2, `@fontsource-variable/montserrat` 5.3.1)
@@ -98,3 +124,22 @@
   - `document.fonts`: `Noto Sans KR Variable`·`Montserrat Variable` 로드
   - 기업행사 수치는 Montserrat로 표시됨
   - JP 전환 시 1024px 메뉴 높이가 작업 전과 같음 (AC-2)
+
+**2단계 측정 (2026-12-16, 같은 조건, 1단계 뒤 빌드 → 2단계 빌드를 번갈아 3회씩)**
+
+| 페이지 | 성능 | FCP | LCP | TBT | 전체 전송량 |
+|---|---|---|---|---|---|
+| `/` | 53 → 57 | 3.98 → 3.61s | 7.90 → 7.07s | 508 → 457ms | 1169 → 1070KiB |
+| `/rental` | 52 → 54 | 3.57 → 3.34s | 8.93 → 7.27s | 605 → 562ms | 1618 → 1108KiB |
+| `/photobooth-rental` | 56 → 57 | 4.49 → 3.97s | 7.31 → 5.02s | 396 → 492ms | 2098 → 1246KiB |
+| `/popup-photobooth` | 51 → 47 | 4.63 → 4.33s | 7.22 → 7.39s | 483 → 817ms | 2126 → 1274KiB |
+
+- AC-9: ko 방문자가 홈에서 받는 자체 JS(정적 import 포함)가 100.2KB → 2.1KB(gzip). `/rental`은 105.7 → 7.0KB. en·jp 사전은 고를 때만 받는다(gzip 17.7KB·19.8KB).
+- AC-10: 14개 페이지를 JP·EN으로 열었을 때 `[data-i18n]` 글자와 placeholder에 한글이 0곳. 처음에는 jp 사전 `rental_page.intro.p2`에 한국어 구절이 섞여 있어 1곳이 나왔고, 이를 고쳤다. KO로 되돌리면 84개 요소가 처음 HTML과 같다.
+- AC-11: headless Chrome(390px)에서 숨겨지는 요소 수가 GSAP 때와 같다(팝업 21, 기업행사 22, 렌탈 17, 회사소개 1). 끝까지 스크롤하면 모두 나타난다. `prefers-reduced-motion: reduce`에서는 처음부터 0개가 숨겨진다.
+- AC-12: 미달. 4곳 중 3곳은 올랐지만 `/popup-photobooth`는 51 → 47이다. 이 페이지에서 사이트 자체 스크립트의 CPU 시간(146~223ms)은 사라졌다. 남은 TBT는 모두 GTM·Facebook(`signals/config` 2개, `gtag`, `gtm.js`, `fbevents.js`)이고, 회차마다 크게 흔들린다(1단계 빌드도 463~739ms). GTM 작업(트래킹 스펙 9장 D-2) 뒤 운영 측정으로 다시 본다.
+- AC-13: 빌드 HTML의 ko 글자 4,298곳을 작업 전에 보이던 글자(ko 사전 적용 결과)와 비교했다. 바뀐 곳은 의도한 `/rental` 설치 장소 placeholder 1곳뿐이다. `/photobooth-purchase` 첫 설명의 굵은 글씨(`<strong>`)는 ko 사전이 평문으로 덮어써서 지금까지 보이지 않았는데, 이제 HTML대로 보인다.
+- AC-14: 이미지 전송량(headless Chrome, 첫 화면 + 지연 로드 포함): `/rental` 336 → 61KB, `/photobooth-rental` 1004 → 250KB, `/popup-photobooth` 987 → 233KB(1280px), `/corporate-event` 941 → 187KB(1280px). 이미지 박스 크기는 390px·1280px 모두 같다.
+- AC-15: AI 페이지 4곳의 글꼴 요청이 모두 같은 도메인이다. 같은 글자를 Archivo·Gothic A1로 그렸을 때 폭이 작업 전과 같다(411.9 → 412px, 365.5px, 386.6px).
+- `src/utils/animations.ts`는 GSAP용 설정만 남은 파일이고, 이를 가져다 쓰는 곳이 없다(작업 전부터). 지우지 않고 남겨 둔다.
+- Rollback: 커밋을 되돌리면 된다. 데이터·환경변수 변경 없음.
