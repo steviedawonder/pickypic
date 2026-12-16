@@ -114,3 +114,47 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
 **F. GA4** (analytics.google.com → 관리 → 데이터 표시 → 이벤트)
 - 이벤트가 들어온 뒤(최대 24시간) `generate_lead` 옆 "주요 이벤트로 표시"를 켠다.
 - 관리 → 맞춤 정의 → 맞춤 측정기준으로 `form_id`, `lead_type`, `contact_method`, `link_location`(이벤트 범위)을 만든다.
+
+## 10. 새 컨테이너로 이전 (2026-12-16 결정)
+사이트가 쓰는 GTM-KDRFNN4H는 사장님 Google 계정 6개 어디에도 없다. 3월에 예전 사이트를 옮길 때 따라온 ID다. 사장님은 photobooth picky pic 계정의 빈 컨테이너 **GTM-PC5GCGQD**로 옮기기로 했다(2026-12-16). 9장 가이드의 개선 사항은 처음부터 새 컨테이너에 넣는다.
+
+**지금 컨테이너(v47) 구성** — 공개 `gtm.js`에서 읽음
+| 태그 | 내용 | 트리거 |
+|---|---|---|
+| Google 태그 | `G-YG5KHLQHJ9`, `campaign_source`=utm_source, `page_location`=Page URL | 초기화 |
+| GA4 이벤트 | `rental_inquiry_submit` | 클릭 ID `inquiry-result-confirm` + 경로 `/rental` |
+| 맞춤 HTML | 네이버 분석 `wcslog.js`(`s_4802d3026ad7`) + foresys `clickPrev.js` | All Pages |
+| 맞춤 HTML | 네이버 전환 `wcs.trans({type:"lead"})` | 위 클릭 |
+| 맞춤 HTML | Meta 픽셀 `1403027191230254` 기본 + PageView | All Pages |
+| 맞춤 HTML | `fbq("track","Lead")` | All Pages ← 버그 |
+| (리스너) | 요소 공개 트리거: 모든 `div`, DOM 변경 감시 | 쓰는 태그 없음 |
+
+**새 컨테이너 구성**
+- Google 태그: 그대로(초기화)
+- `GA4 - site events`: `{{Event}}` + DLV 매개변수 6개, 트리거 `CE - site events`
+- `rental_inquiry_submit`, 네이버 전환: 트리거 `CE - generate_lead (rental)`
+- Meta 픽셀 기본: **Window 로드됨**, 페이지당 1회
+- Meta Lead: `CE - generate_lead`, 설정 태그 = Meta 픽셀 기본
+- 네이버 분석 + foresys: All Pages(그대로)
+- 쓰지 않는 요소 공개 트리거와 클릭 트리거는 옮기지 않는다.
+
+**순서**
+1. JSON을 만들어 GTM-PC5GCGQD 작업공간에 가져온다(병합). 게시 전에는 아무 영향이 없다.
+2. 새 컨테이너를 게시한다. 아직 어느 사이트도 불러오지 않으므로 운영에 영향이 없다.
+3. 로컬 빌드 사본의 GTM ID를 바꿔 GA4·Meta·네이버 요청이 나가는지 확인한다.
+4. **(사장님 승인 후)** 관리자 → 설정 → 외부 서비스 → GTM 컨테이너 ID를 `GTM-PC5GCGQD`로 바꾸고 재배포한다. 되돌리려면 `GTM-KDRFNN4H`를 다시 넣는다. 코드 기본값도 `GTM-PC5GCGQD`로 바꿨으므로 칸을 비우면 새 컨테이너가 쓰인다.
+
+**위험**
+- GA4 속성 `G-YG5KHLQHJ9`와 Meta 픽셀 `1403…`의 소유자가 예전 관리자일 수 있다. 그래도 데이터는 같은 곳으로 간다. 다만 사장님이 보고서를 볼 수 있는지는 따로 확인해야 한다.
+- 이전 직후 며칠은 GA4 보고서에서 `rental_inquiry_submit`이 버튼 클릭이 아니라 접수 완료 기준으로 잡힌다. 클릭은 접수 뒤에 누르는 확인 버튼이라 수치는 거의 같다.
+
+**진행 기록 (2026-12-16)**
+- GTM-PC5GCGQD 작업공간에 JSON으로 가져옴(추가 18, 수정·삭제 0). **버전 2로 게시**. 아직 어느 사이트도 이 컨테이너를 불러오지 않는다.
+- 로컬 사본(2단계 빌드, GTM ID만 교체)에서 분석 요청을 기록하되 실제 전송은 막은 채 확인:
+  - 홈: GA4 `page_view`, 네이버 분석, foresys, Meta PageView(1971·1403 각 1번, load 뒤). **Lead 없음.**
+  - `/rental`에서 `contact_click`·`form_start`·`generate_lead(form_id=rental_inquiry)` 발생 시: GA4 `contact_click`·`form_start`·`generate_lead`·`rental_inquiry_submit`, Meta Lead(1971·1403 각 1번), 네이버 전환
+  - headless Chrome 기본 UA("HeadlessChrome")에서는 Meta가 전송하지 않아, 일반 UA로 측정했다.
+- 운영 사이트 전환 방법: 관리자 siteSettings `gtmContainerId`의 현재 값이 `GTM-KDRFNN4H`다(코드 기본값 아님). 이 칸을 `GTM-PC5GCGQD`로 바꾸고 저장하면 재빌드된다. 되돌리려면 `GTM-KDRFNN4H`를 다시 넣는다.
+- 발견: GTM 데이터 영역은 키 값을 다음 이벤트에도 유지한다. 그래서 `generate_lead`에 직전 클릭의 `contact_method`·`link_location`이 붙어 나간다. 기존 컨테이너에서도 같다. 사이트 push 쪽에서 해당 키를 `undefined`로 비우면 고쳐진다(후속).
+- **운영 전환 완료 (2026-12-16 16:29 KST, 사장님 승인)**: 관리자 siteSettings `gtmContainerId`를 `GTM-KDRFNN4H` → `GTM-PC5GCGQD`로 저장하고 재빌드했다. 운영 홈에서 로드된 컨테이너는 `GTM-PC5GCGQD` 하나다. 분석 요청을 막은 상태로 확인했다: GA4 `page_view`, 네이버 분석, foresys, Meta 1403 PageView. **Lead 없음.**
+- 남은 일: 9장 E-3(실제 테스트 문의 1건으로 Lead·GA4·네이버 확인), F(GA4 주요 이벤트·맞춤 측정기준), 새 컨테이너에 관리자 1명 추가, 코드 기본값(`BaseLayout.astro`, `company.ts`)과 CLAUDE.md의 GTM ID 갱신.
