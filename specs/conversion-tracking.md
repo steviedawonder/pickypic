@@ -163,3 +163,14 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
   - 마케팅팀에 알릴 것: 예전 컨테이너를 고쳐도 이제 사이트에 반영되지 않는다. Meta Lead 수는 실제 문의 수로 줄어든다(예전에는 모든 방문을 Lead로 셌다). `rental_inquiry_submit`은 확인 버튼 클릭이 아니라 접수 완료를 기준으로 센다.
 - **GA4 (보류)**: photobooth picky pic 계정에 GA4 속성이 있다(`a386738972` / `p527335957`, 웹 스트림 "피키픽홈페이지" https://picky-pic.com/, 스트림 ID 13784334894). 최근 48시간 동안 데이터가 들어오고 있다. 측정 ID가 `G-YG5KHLQHJ9`인지는 아직 확인하지 못했다. "스트림 추가" 버튼이 비활성이라 이 계정은 편집 권한이 없을 수 있다. 9장 F(주요 이벤트·맞춤 측정기준)는 마케팅팀이 GA4 관리자와 변경 가능 여부를 답할 때까지 보류한다.
   - Aside 콘텐츠 필터가 analytics.google.com을 막는다. "Continue once"는 한 번만 적용된다. 그런데도 authuser 2·3·4로는 열렸고 0·1·5는 막혔다.
+- **마케팅팀 답 (2026-12-16)**:
+  - **GTM 태그**: 마케팅팀이 Meta Lead에서 협업 문의를 빼고, 국내 렌탈과 해외 견적을 나눠 광고 성과를 보도록 직접 고친다.
+  - **GA4 맞춤 측정기준**: `form_id` 하나만 추가한다.
+  - **GA4 주요 이벤트**: `generate_lead`로 지정한다. 기존 `rental_inquiry_submit`은 렌탈 문의가 중복으로 잡히므로 마케팅팀이 주요 이벤트에서 해제한다.
+  - **사이트가 보내는 `generate_lead`의 `form_id` 값**:
+    - `rental_inquiry`: `/rental`, lead_type `rental`
+    - `overseas_quote`: `/en`, lead_type `overseas`
+    - `collaboration_inquiry`: `/collaboration`, lead_type은 협업 유형 값
+  - Aside가 에이전트 탭에서 analytics.google.com을 계속 막는다(허용 목록에 넣은 뒤에도 그랬다). 그래서 GA4 두 항목은 사장님이 직접 적용한다(2026-12-16).
+  - GA4 계정 "피키글로벌"에 photobooth picky pic 계정이 원래 뷰어 권한만 있어서 액세스를 요청했다(관리자 역할 권장). 승인은 받았다(2026-12-16). 맞춤 측정기준 `form_id`와 주요 이벤트 `generate_lead`는 사장님이 GA4 화면에서 직접 적용한다.
+  - **적용 결과 (2026-12-16)**: 맞춤 측정기준 `form_id`(범위 이벤트, 매개변수 `form_id`)를 만들었다. 이 GA4 속성이 사이트가 쓰는 속성임도 확인했다. `rental_inquiry_submit`이 "피키픽홈페이지" 스트림에서 활성으로 표시되기 때문이다. `generate_lead`는 아직 이벤트 목록(최근 활동)에 반영되지 않았다(테스트 문의가 16:30쯤 들어감). 그래서 **다음 날 이벤트 → 최근 활동에서 별표로 주요 이벤트를 지정한다.** "이벤트 만들기"로 만들면 page_view에 묶인 가짜 이벤트가 생기니 쓰지 않는다.
