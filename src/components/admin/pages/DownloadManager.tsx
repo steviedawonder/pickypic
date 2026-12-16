@@ -6,7 +6,8 @@ function DownloadManager() {
   const [files, setFiles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [form, setForm] = useState({ displayName: '', category: 'product', order: 0, linkedProducts: [] as string[] });
+  const emptyForm = { displayName: '', category: 'product', language: 'ko', order: 0, linkedProducts: [] as string[] };
+  const [form, setForm] = useState(emptyForm);
 
   const categoryLabels: Record<string, string> = {
     product: '제품 소개서',
@@ -14,6 +15,8 @@ function DownloadManager() {
     catalog: '카탈로그',
     etc: '기타',
   };
+
+  const languageLabels: Record<string, string> = { ko: '한국어', en: 'English', jp: '日本語' };
 
   const productOptions = [
     { value: 'modern-picky', label: 'Modern Picky (모던피키)' },
@@ -54,12 +57,13 @@ function DownloadManager() {
       await createDownloadFile({
         displayName: form.displayName,
         category: form.category,
+        language: form.language,
         isActive: true,
         order: form.order,
         linkedProducts: form.linkedProducts,
         file: { _type: 'file', asset: { _type: 'reference', _ref: asset._id } },
       });
-      setForm({ displayName: '', category: 'product', order: 0, linkedProducts: [] });
+      setForm(emptyForm);
       e.target.value = '';
       load();
       triggerRebuild();
@@ -101,7 +105,7 @@ function DownloadManager() {
 
       <div style={s.card}>
         <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16 }}>📄 새 파일 등록</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 80px auto', gap: 12, alignItems: 'end' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 80px auto', gap: 12, alignItems: 'end' }}>
           <div>
             <label style={s.label}>표시 이름</label>
             <input style={s.input} value={form.displayName} onChange={e => setForm(p => ({ ...p, displayName: e.target.value }))} placeholder="예: 레트로 피키 제품소개서" />
@@ -113,6 +117,14 @@ function DownloadManager() {
               <option value="company">회사 소개서</option>
               <option value="catalog">카탈로그</option>
               <option value="etc">기타</option>
+            </select>
+          </div>
+          <div>
+            <label style={s.label}>언어</label>
+            <select style={s.input} value={form.language} onChange={e => setForm(p => ({ ...p, language: e.target.value }))}>
+              {Object.entries(languageLabels).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </div>
           <div>
@@ -129,7 +141,7 @@ function DownloadManager() {
 
         {form.category === 'product' && (
           <div style={{ marginTop: 16 }}>
-            <label style={s.label}>연결 제품 (제품소개 페이지에서 해당 제품 선택 시 이 파일이 다운로드됩니다)</label>
+            <label style={s.label}>연결 제품 (제품소개 페이지에서 해당 제품 선택 시 이 파일이 다운로드됩니다. 고른 언어로 볼 때만 나가고, 그 언어 파일이 없으면 한국어 파일이 나갑니다)</label>
             <select
               multiple
               style={{ ...s.input, height: 180 }}
@@ -181,6 +193,7 @@ function DownloadManager() {
                   </td>
                   <td style={s.td}>
                     <span style={{ ...s.badge, background: '#f0f0f0', color: colors.text }}>{categoryLabels[file.category] || file.category}</span>
+                    <span style={{ ...s.badge, background: '#f0f0f0', color: colors.text, marginLeft: 4 }}>{languageLabels[file.language || 'ko']}</span>
                   </td>
                   <td style={{ ...s.td, fontSize: 12, color: colors.textLight }}>{formatSize(file.fileSize)}</td>
                   <td style={s.td}>
