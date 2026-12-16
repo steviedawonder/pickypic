@@ -47,6 +47,9 @@ const categoryOf = (id: string) => aiStyleCategories.find((c) => c.id === id)?.l
   ogImageWidth={fromSanity.length ? undefined : 560}
   ogImageHeight={fromSanity.length ? undefined : 835}
 >
+  {/* Page-only display fonts (Archivo, Gothic A1); the shared fonts are self-hosted by BaseLayout. */}
+  <link slot="head" rel="preconnect" href="https://fonts.googleapis.com" />
+  <link slot="head" rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Gothic+A1:wght@400;500;700;800;900&display=swap" />
 
   <BreadcrumbSchema items={[
@@ -161,14 +164,14 @@ const categoryOf = (id: string) => aiStyleCategories.find((c) => c.id === id)?.l
 .gl-page{
   color-scheme:light;
   --paper:#f3f2ee; --sheet:#ffffff; --ink:#111013; --ink-2:#55525c; --rule:#d9d6cf; --lime:#c8ff2e;
-  --f-kr:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --f-kr:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR Variable","Noto Sans KR",sans-serif;
   --f-en:"Archivo","Gothic A1","Arial Black",sans-serif;
   --gut:clamp(16px,4vw,40px); --max:1120px;
   background:var(--paper);color:var(--ink);font-family:var(--f-kr);font-size:16px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased
 }
 :global(html[lang="ja"]) .gl-page{
   word-break:normal;line-break:strict;
-  --f-kr:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Meiryo","Noto Sans JP","Noto Sans KR",sans-serif;
+  --f-kr:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Meiryo","Noto Sans JP","Noto Sans KR Variable","Noto Sans KR",sans-serif;
 }
 .gl-page img{display:block;max-width:100%;height:auto}
 .gl-page a{color:inherit}
