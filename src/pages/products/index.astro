@@ -18,7 +18,7 @@ const sanityClient = createClient({
 let downloadFiles: any[] = [];
 try {
   downloadFiles = await sanityClient.fetch(`*[_type == "downloadFile" && isActive == true && category == "product"] {
-    displayName, linkedProducts, "fileUrl": file.asset->url
+    displayName, language, linkedProducts, "fileUrl": file.asset->url
   }`);
 } catch (e) {
   // Sanity 접속 실패 시 빈 배열
@@ -76,10 +76,14 @@ const productSlugs = [
   'outdoor-picky', 'air-picky',
 ];
 
-// 제품별 PDF URL 매핑
+// 제품별·언어별 PDF URL. 파일에 언어가 없으면 한국어로 본다.
+// 그 언어 파일이 없는 제품은 한국어 파일로 연결한다.
+const PDF_LANGS = ['ko', 'en', 'jp'] as const;
 const productPdfMap = productSlugs.map(slug => {
-  const match = downloadFiles.find((f: any) => f.linkedProducts?.includes(slug));
-  return match?.fileUrl || '';
+  const pdfFor = (lang: string) =>
+    downloadFiles.find((f: any) => f.linkedProducts?.includes(slug) && (f.language || 'ko') === lang)?.fileUrl;
+  const ko = pdfFor('ko') || '';
+  return Object.fromEntries(PDF_LANGS.map(lang => [lang, pdfFor(lang) || ko]));
 });
 
 // Carousel images: the max-heights below mirror the max-h-[…] classes on the
@@ -346,7 +350,7 @@ const lineupNode = {
     <div class="mx-auto max-w-3xl px-6 lg:px-8 text-center">
       <a
         id="product-download-btn"
-        href={productPdfMap[0] || '#'}
+        href={productPdfMap[0].ko || '#'}
         target="_blank"
         rel="noopener"
         class="inline-flex items-center justify-center gap-2 px-10 py-4 border border-gray-400 rounded-full text-primary font-semibold text-sm tracking-[0.02em] hover:bg-primary hover:text-white hover:border-primary transition-colors duration-300"
@@ -387,6 +391,8 @@ const lineupNode = {
 </style>
 
 <script>
+  import { getCurrentLang } from '../../i18n/i18n';
+
   function initProductCarousel() {
     const track = document.getElementById('carousel-track') as HTMLElement;
     const pills = document.querySelectorAll<HTMLButtonElement>('.product-pill');
@@ -398,10 +404,18 @@ const lineupNode = {
     if (!track || !prevBtn || !nextBtn) return;
 
     // 제품별 PDF 매핑 (Sanity에서 가져온 데이터)
-    const productPdfMap = JSON.parse(document.getElementById('product-pdf-data')?.textContent || '[]');
+    const productPdfMap: Record<string, string>[] = JSON.parse(document.getElementById('product-pdf-data')?.textContent || '[]');
 
     const totalSlides = track.children.length;
     let currentIndex = 0;
+
+    // 지금 보는 언어의 소개서로 버튼을 맞춘다 (그 언어 파일이 없으면 한국어 링크가 들어 있다).
+    function updateDownloadLink(lang = getCurrentLang()) {
+      const url = productPdfMap[currentIndex]?.[lang];
+      if (downloadBtn && url) downloadBtn.setAttribute('href', url);
+    }
+    document.addEventListener('langChanged', (e) => updateDownloadLink((e as CustomEvent).detail));
+    updateDownloadLink();
 
     function goToSlide(index: number) {
       if (index < 0) index = totalSlides - 1;
@@ -410,10 +424,7 @@ const lineupNode = {
 
       track.style.transform = `translateX(-${currentIndex * 100}%)`;
 
-      // Update download button link
-      if (downloadBtn && productPdfMap[currentIndex]) {
-        downloadBtn.setAttribute('href', productPdfMap[currentIndex]);
-      }
+      updateDownloadLink();
 
       // Update pills
       pills.forEach((pill, i) => {
