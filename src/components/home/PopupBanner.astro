@@ -20,13 +20,16 @@ const builder = imageUrlBuilder(client);
 // 활성화된 팝업 배너만 가져오기
 let banner: any = null;
 let imageUrl = '';
+let videoUrl = '';
 try {
   const banners = await client.fetch(`*[_type == "popupBanner" && isActive == true] {
     _id, isActive, linkUrl, altText,
-    image { asset-> { _id, url } }
+    image { asset-> { _id, url } },
+    video { asset-> { _id, url } }, videoWidth, videoHeight
   }`);
   banner = banners.length > 0 ? banners[0] : null;
   imageUrl = banner?.image?.asset?.url || '';
+  videoUrl = banner?.video?.asset?.url || '';
 } catch (e) {
   // Sanity 접속 실패 시 팝업 표시 안 함
 }
@@ -35,15 +38,39 @@ try {
 // arrives — without it the popup grew from its footer bar to full height once
 // the image loaded, a 0.22 layout shift on every first visit.
 const imageDims = sanityDims(imageUrl);
+
+// A video's size is saved by the admin at upload. The aspect ratio reserves the
+// box before the video loads, and the width cap keeps a 9:16 clip plus the
+// footer bar inside a phone screen (90svh, minus ~48px for the footer).
+const videoW = banner?.videoWidth;
+const videoH = banner?.videoHeight;
+const hasVideoDims = videoW > 0 && videoH > 0;
+const containerStyle = videoUrl && hasVideoDims
+  ? `width: min(90vw, 500px, calc((90svh - 48px) * ${videoW} / ${videoH}));`
+  : undefined;
 ---
 
 {banner && (
   <div id="popup-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40" style="display:none;">
-    <div class="popup-container relative w-[90vw] max-w-[500px] shadow-2xl">
-      <!-- Popup Image -->
-      <a href={banner.linkUrl || '/rental'}>
-        {/* Lazy: the overlay is display:none until the script below shows it,
-            so visitors who dismissed it for 24h never download the image. */}
+    <div class="popup-container relative w-[90vw] max-w-[500px] shadow-2xl" style={containerStyle}>
+      <!-- Popup Video or Image -->
+      <a href={banner.linkUrl || '/rental'} aria-label={videoUrl ? (banner.altText || '피키픽 포토부스') : undefined}>
+        {videoUrl ? (
+          /* No src/autoplay in the HTML: the script below sets src only when it
+             shows the popup, so visitors who dismissed it never fetch the video. */
+          <video
+            id="popup-video"
+            data-src={videoUrl}
+            muted
+            loop
+            playsinline
+            preload="none"
+            class="w-full h-auto block bg-black"
+            style={hasVideoDims ? `aspect-ratio: ${videoW} / ${videoH};` : undefined}
+          ></video>
+        ) : (
+        /* Lazy: the overlay is display:none until the script below shows it,
+           so visitors who dismissed it for 24h never download the image. */
         <img
           src={sanityImg(imageUrl, 600)}
           srcset={sanitySrcset(imageUrl, [450, 600, 900, 1080])}
@@ -55,6 +82,7 @@ const imageDims = sanityDims(imageUrl);
           loading="lazy"
           decoding="async"
         />
+        )}
       </a>
       <!-- Footer -->
       <div class="flex items-center justify-between bg-[#333] px-4 py-3 text-sm text-white">
@@ -86,9 +114,24 @@ const imageDims = sanityDims(imageUrl);
       // Show popup
       overlay.style.display = 'flex';
 
+      var video = document.getElementById('popup-video');
+      if (video) {
+        video.muted = true; // the attribute alone isn't enough for autoplay in every browser
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          // Reduced-motion visitors get the first frame, paused (#t nudges iOS to paint it).
+          video.preload = 'metadata';
+          video.src = video.dataset.src + '#t=0.001';
+        } else {
+          video.src = video.dataset.src;
+          var playing = video.play();
+          if (playing) playing.catch(function() {}); // e.g. Low Power Mode blocks autoplay
+        }
+      }
+
       // Close popup
       function closePopup() {
         overlay.style.display = 'none';
+        if (video) video.pause();
       }
 
       // Dismiss for 24 hours

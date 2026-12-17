@@ -20,6 +20,25 @@ export const popupBanner = defineType({
       options: { hotspot: true },
     }),
     defineField({
+      name: 'video',
+      title: '배너 영상',
+      type: 'file',
+      description: '이미지 대신 보여 줄 mp4 영상(H.264, 3MB 이하). 넣으면 이미지보다 우선합니다.',
+      options: { accept: 'video/mp4' },
+    }),
+    defineField({
+      name: 'videoWidth',
+      title: '영상 가로(px)',
+      type: 'number',
+      description: '관리자 화면에서 업로드할 때 자동으로 저장됩니다.',
+    }),
+    defineField({
+      name: 'videoHeight',
+      title: '영상 세로(px)',
+      type: 'number',
+      description: '관리자 화면에서 업로드할 때 자동으로 저장됩니다.',
+    }),
+    defineField({
       name: 'linkUrl',
       title: '링크 URL',
       type: 'string',

@@ -252,7 +252,8 @@ export async function deleteCollaborationRequest(id: string) {
 export async function fetchPopupBanners() {
   return sanityFetch(`*[_type == "popupBanner"] {
     _id, isActive, linkUrl, altText,
-    image { asset-> { _id, url } }
+    image { asset-> { _id, url } },
+    video { asset-> { _id, url } }, videoWidth, videoHeight
   }`);
 }
 
