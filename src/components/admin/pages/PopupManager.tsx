@@ -1,6 +1,29 @@
 import { useState, useEffect, useCallback } from 'react';
 import { colors, s } from '../shared/styles';
-import { fetchPopupBanners, createPopupBanner, updatePopupBanner, deletePopupBanner, uploadImage as uploadImageAsset, triggerRebuild } from '../adminClient';
+import { fetchPopupBanners, createPopupBanner, updatePopupBanner, deletePopupBanner, uploadImage as uploadImageAsset, uploadFile, triggerRebuild } from '../adminClient';
+
+// Uploads go through a Vercel function capped at 4.5 MB per request, and the
+// file travels base64-encoded (×1.33), so ~3 MB is the most that fits.
+const MAX_VIDEO_BYTES = 3 * 1024 * 1024;
+
+// The homepage sizes the popup from these before the video arrives (no layout
+// shift). A load failure here usually means a codec the browser can't play (HEVC).
+function readVideoSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: video.videoWidth, height: video.videoHeight });
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('이 영상을 재생할 수 없어요. H.264 mp4로 다시 저장해 주세요.'));
+    };
+    video.src = url;
+  });
+}
 
 function PopupManager() {
   const [banners, setBanners] = useState<any[]>([]);
@@ -18,14 +41,37 @@ function PopupManager() {
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const isVideo = file.type.startsWith('video/');
+    if (isVideo && file.type !== 'video/mp4') {
+      alert('mp4 파일만 올릴 수 있어요.');
+      e.target.value = '';
+      return;
+    }
+    if (isVideo && file.size > MAX_VIDEO_BYTES) {
+      alert(`3MB 이하로 줄여 주세요. (지금 ${(file.size / 1024 / 1024).toFixed(1)}MB)`);
+      e.target.value = '';
+      return;
+    }
     setUploading(true);
     try {
-      const asset = await uploadImageAsset(file);
+      let media;
+      if (isVideo) {
+        const { width, height } = await readVideoSize(file);
+        const asset = await uploadFile(file);
+        media = {
+          video: { _type: 'file', asset: { _type: 'reference', _ref: asset._id } },
+          videoWidth: width,
+          videoHeight: height,
+        };
+      } else {
+        const asset = await uploadImageAsset(file);
+        media = { image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } } };
+      }
       await createPopupBanner({
         isActive: true,
         linkUrl: form.linkUrl || '/rental',
         altText: form.altText || '피키픽 포토부스',
-        image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
+        ...media,
       });
       setForm({ linkUrl: '/rental', altText: '' });
       e.target.value = '';
@@ -66,7 +112,8 @@ function PopupManager() {
       <div style={s.header}><h1 style={s.title}>팝업 관리</h1></div>
 
       <div style={s.card}>
-        <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16 }}>🖼️ 새 팝업 배너 추가</h3>
+        <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>🖼️ 새 팝업 배너 추가</h3>
+        <p style={{ fontSize: 12, color: colors.textLight, marginBottom: 16 }}>이미지 또는 mp4 영상(H.264 권장, 3MB 이하). 영상은 소리 없이 반복 재생됩니다.</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 12, alignItems: 'end' }}>
           <div>
             <label style={s.label}>클릭 시 이동 페이지</label>
@@ -86,13 +133,13 @@ function PopupManager() {
             </select>
           </div>
           <div>
-            <label style={s.label}>이미지 설명 (접근성)</label>
+            <label style={s.label}>배너 설명 (접근성)</label>
             <input style={s.input} value={form.altText} onChange={e => setForm(p => ({ ...p, altText: e.target.value }))} placeholder="팝업 배너 설명" />
           </div>
           <div>
             <label style={{ ...s.btn, ...s.btnPrimary, display: 'inline-block', cursor: uploading ? 'wait' : 'pointer' }}>
-              {uploading ? '업로드 중...' : '이미지 선택'}
-              <input type="file" accept="image/*" onChange={handleUpload} style={{ display: 'none' }} disabled={uploading} />
+              {uploading ? '업로드 중...' : '이미지/영상 선택'}
+              <input type="file" accept="image/*,video/mp4" onChange={handleUpload} style={{ display: 'none' }} disabled={uploading} />
             </label>
           </div>
         </div>
@@ -102,7 +149,9 @@ function PopupManager() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
           {banners.map((banner: any) => (
             <div key={banner._id} style={{ ...s.card, padding: 0, overflow: 'hidden' }}>
-              {banner.image?.asset?.url && (
+              {banner.video?.asset?.url ? (
+                <video src={banner.video.asset.url} muted loop autoPlay playsInline aria-label={banner.altText} style={{ width: '100%', height: 200, objectFit: 'cover', display: 'block', background: '#000' }} />
+              ) : banner.image?.asset?.url && (
                 <img src={banner.image.asset.url} alt={banner.altText} style={{ width: '100%', height: 200, objectFit: 'cover' }} />
               )}
               <div style={{ padding: 16 }}>
