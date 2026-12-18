@@ -223,7 +223,7 @@ const tallest = Math.max(...scaleRow.map((s) => s.mm));
         {products.map((p) => (
           <li class="bg-white p-5 lg:p-7">
             <img
-              src={p.imageRight}
+              src={p.imageRightWeb ?? p.imageRight}
               alt={enProductName(p.id, p.name).toLowerCase()}
               width="800"
               height="1000"

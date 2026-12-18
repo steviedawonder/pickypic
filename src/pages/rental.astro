@@ -84,6 +84,9 @@ const rentalProducts = [
   { image: '/images/rental/rental-8.jpg', labelKo: '부스 타입 _ 아웃도어피키', labelEn: 'Booth _ Outdoor Picky' },
   { image: '/images/rental/rental-9.jpg', labelKo: '부스 타입 _ 에어피키', labelEn: 'Booth _ Air Picky' },
 ];
+// Display-sized WebP copies of each JPG, made by scripts/build-web-images.mjs.
+const rentalWeb = (jpg: string, w: number) =>
+  jpg.replace('/rental/rental-', '/rental/web/rental-').replace('.jpg', `-${w}.webp`);
 ---
 
 <BaseLayout
@@ -101,7 +104,7 @@ const rentalProducts = [
       <div class="flex items-center justify-between">
         {/* The English word is the visual; the Korean line is what the heading says. */}
         <h1 class="text-primary">
-          <span class="block text-2xl lg:text-[clamp(2.5rem,6vw,4.5rem)] font-bold tracking-[0.04em] leading-none" style="font-family: 'Montserrat', sans-serif;">RENTAL</span>
+          <span class="block text-2xl lg:text-[clamp(2.5rem,6vw,4.5rem)] font-bold tracking-[0.04em] leading-none" style="font-family: 'Montserrat Variable', 'Montserrat', sans-serif;">RENTAL</span>
           <span class="block mt-2 text-sm lg:text-lg font-semibold tracking-tight" data-i18n="rental.h1">포토부스 대여 · 렌탈 문의</span>
         </h1>
         <a href="/products" class="text-sm border border-gray-400 rounded-full px-5 py-2 text-primary hover:bg-primary hover:text-white transition-colors lg:hidden" data-i18n="rental.btn_products">제품소개</a>
@@ -127,7 +130,9 @@ const rentalProducts = [
             <article class="flex-shrink-0 w-[calc(50%-8px)] sm:w-[300px] lg:w-[320px] snap-start">
               <div class="overflow-hidden bg-bg-light mb-2 rounded-sm">
                 <img
-                  src={product.image}
+                  src={rentalWeb(product.image, 600)}
+                  srcset={`${rentalWeb(product.image, 360)} 360w, ${rentalWeb(product.image, 600)} 600w`}
+                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 300px, calc(50vw - 32px)"
                   alt={`피키픽 포토부스 렌탈 ${product.labelKo} — ${product.labelEn}`}
                   class="w-full h-auto transition-transform duration-500 hover:scale-105"
                   loading={i < 4 ? 'eager' : 'lazy'}

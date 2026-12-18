@@ -9,7 +9,9 @@
  *   public/images/hero/web/      main-mo{1,2,3}-{720,1080,1440}.webp   (mobile hero, 3:4, 100vw)
  *                                main-1-{1280,1440}.webp,
  *                                main-{2,3}-{1280,1920}.webp           (desktop hero, 100vw)
- *   public/images/products/web/  {id}-line.webp, {id}-photo.webp        (/products carousel)
+ *   public/images/products/web/  {id}-line.webp, {id}-photo.webp        (/products carousel,
+ *                                                                       landing pages)
+ *   public/images/rental/web/    rental-{1..9}-{360,600}.webp           (/rental product cards)
  *
  * Why: the mobile hero (the home page's LCP image) shipped as a 2595x4096 WebP
  * (176 KB) and slides 2-3 as 4688x7400 (about 139 MB each once decoded) for a
@@ -93,6 +95,18 @@ for (const id of MODELS) {
     ? (console.log(`${`${id}-photo.webp`.padEnd(30)}    kept  ${`${meta.width}x${meta.height}`.padEnd(10)} original is already small`), meta)
     : await emit(photoSrc, resolve(prodOut, `${id}-photo.webp`), box, { quality: 82, alphaQuality: 90, effort: 6 });
   if (line && photo) sizes[id] = { left: [line.width, line.height], right: [photo.width, photo.height] };
+}
+
+// ── /rental product cards ────────────────────────────────────────────────────
+// 600x550 JPGs shown at 320px (desktop), 300px (tablet) and half the screen on
+// phones. The JPGs stay: the image sitemap and /en/singapore-photobooth use them.
+const rentalOut = img('rental/web');
+await mkdir(rentalOut, { recursive: true });
+for (let n = 1; n <= 9; n++) {
+  for (const w of [360, 600]) {
+    await emit(img('rental', `rental-${n}.jpg`), resolve(rentalOut, `rental-${n}-${w}.webp`),
+      { width: w, withoutEnlargement: true }, { quality: 80, effort: 6 });
+  }
 }
 
 console.log(`\n${files} files, ${kb(total)} total`);
