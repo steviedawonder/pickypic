@@ -1,0 +1,373 @@
+---
+// 신년 교육기관·공공기관 30% 할인 문의 (2027-01-01 ~ 03-31 행사 대상).
+// 디자인·문구는 받은 index.html 그대로다. 문의는 /rental 폼과 같은 곳
+// (EmailJS 렌탈 템플릿 + /api/sanity submitInquiry)으로, 같은 항목에 맞춰 보낸다.
+// specs/newyear2027-discount.md 참고.
+export const prerender = true;
+
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
+---
+
+<BaseLayout
+  title="교육기관·공공기관 포토부스 렌탈 30% 할인 | 피키픽 PICKYPIC"
+  description="학교, 유치원, 어린이집, 대학교, 공공기관이라면 모던피키와 어반피키 렌탈 비용 30% 할인. 2027년 1~3월 행사에 적용됩니다."
+>
+<link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+{/* 상단 메뉴가 fixed라 다른 페이지처럼 경로 표시가 그 높이만큼 본문을 내려 준다 */}
+<BreadcrumbSchema items={[
+  { name: '홈', href: '/' },
+  { name: '신년 할인 문의', href: '/newyear2027' },
+]} />
+<style is:inline>
+.pk a{color:#8E0F18}.pk a:hover{color:#5E070E}
+.pk *{box-sizing:border-box}
+.pk-field{width:100%;min-height:54px;padding:14px 16px;border:1px solid #D9D3CB;border-radius:12px;background:#fff;color:#241B19;font:400 16px/1.5 'Noto Sans KR',sans-serif}
+.pk-field::placeholder{color:#857B74}
+.pk-field:hover{border-color:#A99F96}
+.pk-field:focus{outline:3px solid rgba(163,22,28,.2);border-color:#A3161C}
+.pk-field:disabled{background:#F3F0EB;color:#857B74}
+.pk-in{position:absolute;opacity:0;width:1px;height:1px}
+.pk-chip,.pk-card{position:relative;cursor:pointer;border:1px solid #D9D3CB;background:#fff;transition:border-color .15s,background-color .15s}
+.pk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:24px;font-size:16px;line-height:1.4}
+.pk-chip:hover,.pk-card:hover{border-color:#A3161C}
+.pk-chip:has(input:checked){background:#8E0F18;border-color:#8E0F18;color:#FFF3DF;font-weight:700}
+.pk-card{display:block;border-radius:20px;overflow:hidden;background:#FBF3E6}
+.pk-card:has(input:checked){border-color:#8E0F18;box-shadow:0 0 0 2px #8E0F18}
+.pk-tick{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid #C9BFB3;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center}
+.pk-card:has(input:checked) .pk-tick{background:#8E0F18;border-color:#8E0F18;color:#fff}
+a.pk-chip:focus-visible,.pk-chip:has(input:focus-visible),.pk-card:has(input:focus-visible),.pk-btn:focus-visible{outline:3px solid #E0A63F;outline-offset:2px}
+.pk-btn{background:#8E0F18;color:#FFF3DF}.pk-btn:hover{background:#6E0A10}
+.pk-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;line-height:1.4;cursor:pointer}
+.pk-dot{width:56px;height:56px;border-radius:14px;border:1px solid rgba(36,27,25,.16);display:flex;align-items:center;justify-content:center}
+.pk-dot svg{opacity:0}.pk-sw:hover .pk-dot{border-color:#A3161C}
+.pk-sw:has(input:checked){font-weight:700;color:#8E0F18}.pk-sw:has(input:checked) .pk-dot{box-shadow:0 0 0 2px #fff,0 0 0 4px #8E0F18}.pk-sw:has(input:checked) svg{opacity:1}
+.pk-sw:has(input:focus-visible) .pk-dot{outline:3px solid #E0A63F;outline-offset:5px}
+.pk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
+@media (max-width:640px){.pk-tick{right:8px;top:8px;width:24px;height:24px}.pk-two{grid-template-columns:minmax(0,1fr)}}
+.pk [hidden]{display:none!important}
+.pk-btn:disabled{opacity:.6;cursor:wait}
+/* 사이트 공통 CSS의 p·dd 줄간격(1.8)이 이 페이지 디자인(1.6)을 바꾸지 않게 한다 */
+.pk p,.pk dd{line-height:inherit}
+/* 이 페이지에서는 할인 없는 일반 문의(/rental)로 가는 떠 있는 "렌탈문의" 버튼을 숨긴다. 카카오톡 상담은 둔다. */
+#floating-btns a[href="/rental"]{display:none}
+</style>
+<div class="pk" style="min-height:100%;background:#fff;color:#241B19;font-family:'Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all">
+<div style="position:relative;overflow:hidden;background:#FBF3E6;text-align:center;padding:44px 24px 56px">
+<div aria-hidden="true" style="position:absolute;left:50%;top:160px;width:clamp(760px,150vw,2000px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:linear-gradient(180deg,#9C1019,#BF262B 30%)"></div>
+<div style="position:relative">
+<div style="font-family:Gloock,serif;font-size:clamp(34px,6vw,52px);line-height:1.15;color:#A3121B">WELCOME 2027</div>
+<div style="margin-top:8px;font-size:16px;font-weight:500;color:#A3121B">2027.01.01 - 03.31에 진행되는 행사에만 적용됩니다.</div>
+<h1 style="margin:80px 0 0;font-size:clamp(26px,4.6vw,38px);line-height:1.35;font-weight:700;color:#FFF3DF">교육기관·공공기관<br>렌탈 비용 30% 할인 이벤트</h1>
+<p style="margin:14px 0 0;font-size:17px;color:#FFF3DF">모던피키·어반피키</p>
+</div>
+</div>
+<div data-if="open">
+<form style="max-width:768px;margin:0 auto;padding:56px 24px 88px;display:flex;flex-direction:column;gap:56px">
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:6px;font-size:22px;line-height:1.4;font-weight:700">어떤 기관이신가요? <span style="font-size:16px;font-weight:500;color:#B3261E">필수</span></legend>
+<p style="margin:0 0 18px;color:#6B5F59">기관을 고르면 할인코드가 자동으로 적용돼요.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="pk-chip"><input class="pk-in" type="radio" name="org" value="학교">학교</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="org" value="유치원·어린이집">유치원·어린이집</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="org" value="대학교">대학교</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="org" value="공공기관·공기업">공공기관·공기업</label>
+<a class="pk-chip" href="/rental" style="color:#241B19;text-decoration:none">해당 없어요</a>
+</div>
+<div data-if="err.org" hidden><p role="alert" style="margin:10px 0 0;color:#B3261E;font-weight:500">기관을 골라 주세요.</p></div>
+<div data-if="target" hidden>
+<div role="status" style="margin-top:20px;padding:18px 22px;border-radius:16px;background:#FBF3E6;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px">
+<span style="font-family:Gloock,serif;font-size:26px;line-height:1.2;color:#8E0F18">NEWYEAR30</span>
+<span><strong>30% 할인코드가 적용됐어요.</strong> 계약할 때 고유번호증이나 사업자등록증을 확인해요.</span>
+</div>
+</div>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:6px;font-size:22px;line-height:1.4;font-weight:700">어떤 기기가 필요하세요? <span style="font-size:16px;font-weight:500;color:#B3261E">필수</span></legend>
+<p style="margin:0 0 18px;color:#6B5F59">둘 다 고르셔도 돼요.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<label class="pk-card"><input class="pk-in" type="checkbox" name="device" value="모던피키"><span class="pk-tick"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/newyear2027/modern-picky.webp" alt="오크와 월넛 색상의 모던피키" style="display:block;width:100%;height:clamp(190px,38vw,330px);object-fit:contain;padding:28px 12px 8px"><span style="display:block;padding:14px 12px 20px;background:#fff;text-align:center"><strong style="display:block;font-size:18px">모던피키</strong><span style="display:block;font-size:14px;color:#6B5F59">55×55×157cm</span></span></label>
+<label class="pk-card"><input class="pk-in" type="checkbox" name="device" value="어반피키"><span class="pk-tick"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/newyear2027/urban-picky.webp" alt="레드와 화이트 색상의 어반피키" style="display:block;width:100%;height:clamp(190px,38vw,330px);object-fit:contain;padding:28px 12px 8px"><span style="display:block;padding:14px 12px 20px;background:#fff;text-align:center"><strong style="display:block;font-size:18px">어반피키</strong><span style="display:block;font-size:14px;color:#6B5F59">55×55×144cm</span></span></label>
+</div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:0 26px"><a href="/products" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:500">기기 상세 스펙 보기<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a><a href="/portfolio" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:500">실제 행사 사진 보기<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a></div>
+<div data-if="err.device" hidden><p role="alert" style="margin:10px 0 0;color:#B3261E;font-weight:500">기기를 하나 이상 골라 주세요.</p></div>
+<div data-if="urban" hidden>
+<fieldset style="margin:24px 0 0;padding:0;border:0;min-width:0">
+<legend style="padding:0;font-weight:500">어반피키 희망 색상 <span style="font-weight:400;color:#6B5F59">(선택)</span></legend>
+<p style="margin:4px 0 16px;font-size:15px;color:#6B5F59">원하는 색을 모두 골라 주세요. 일정에 따라 어려운 색이 있을 수 있어, 확인하고 안내드려요.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:16px 8px">
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="오렌지"><span class="pk-dot" style="background:#FFA25B;color:#241B19"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>오렌지</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="블루"><span class="pk-dot" style="background:#2E69B4;color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>블루</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="피치"><span class="pk-dot" style="background:#FFD3B4;color:#241B19"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>피치</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="핑크"><span class="pk-dot" style="background:#FFBBC0;color:#241B19"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>핑크</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="화이트"><span class="pk-dot" style="background:#FFFFFF;color:#241B19"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>화이트</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="그린"><span class="pk-dot" style="background:#367261;color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>그린</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="라임"><span class="pk-dot" style="background:#DCEED7;color:#241B19"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>라임</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="크랜베리"><span class="pk-dot" style="background:#CB4643;color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>크랜베리</label>
+<label class="pk-sw"><input class="pk-in" type="checkbox" name="color" value="퍼플그레이"><span class="pk-dot" style="background:#755C64;color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span>퍼플그레이</label>
+</div>
+</fieldset>
+</div>
+</fieldset>
+<section>
+<h2 style="margin:0 0 22px;font-size:22px;line-height:1.4;font-weight:700">행사를 알려주세요</h2>
+<fieldset style="margin:0 0 28px;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:10px;font-weight:500">행사 지역 <span style="color:#B3261E">필수</span></legend>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="pk-chip"><input class="pk-in" type="radio" name="region" value="서울·경기·인천">서울·경기·인천</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="region" value="충청·대전·세종·강원">충청·대전·세종·강원</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="region" value="경상·전라">경상·전라</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="region" value="제주">제주</label>
+</div>
+<div data-if="err.region" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">지역을 골라 주세요.</p></div>
+</fieldset>
+<div class="pk-two">
+<div><label for="pk-place" style="display:block;margin-bottom:8px;font-weight:500">설치 주소 <span style="font-weight:400;color:#6B5F59">(미정이면 비워 두세요)</span></label><input class="pk-field" id="pk-place" name="place" type="text" autocomplete="street-address" placeholder="예) 서울 성동구 OO로 12"></div>
+<div><label for="pk-event" style="display:block;margin-bottom:8px;font-weight:500">행사명 <span style="font-weight:400;color:#6B5F59">(선택)</span></label><input class="pk-field" id="pk-event" name="event" type="text" placeholder="예) 졸업식, 입학식"></div>
+</div>
+<div style="margin-top:28px"><label for="pk-date" style="display:block;margin-bottom:8px;font-weight:500">행사 일정 및 운영 시간 <span style="color:#B3261E">필수</span></label><textarea class="pk-field" id="pk-date" name="date" rows="3" aria-describedby="pk-date-help" style="display:block;resize:vertical" placeholder="예) 2027년 2월 12일 10:00-16:00 (6시간)
+여러 날짜인 경우 모두 적어주세요"></textarea><p id="pk-date-help" style="margin:8px 0 0;font-size:15px;color:#6B5F59">미정이면 대략적인 일정만 적으셔도 돼요. 할인은 2027년 1~3월 행사에 적용돼요.</p><div data-if="err.date" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">행사 일정과 운영 시간을 대략이라도 적어 주세요.</p></div></div>
+<div class="pk-two" style="margin-top:28px">
+<div><label for="pk-in" style="display:block;margin-bottom:8px;font-weight:500">설치 일정 <span style="font-weight:400;color:#6B5F59">(미정이면 비워 두세요)</span></label><input class="pk-field" id="pk-in" name="setup" type="text" placeholder="예) 2월 12일 08:00"></div>
+<div><label for="pk-out" style="display:block;margin-bottom:8px;font-weight:500">철거 일정 <span style="font-weight:400;color:#6B5F59">(미정이면 비워 두세요)</span></label><input class="pk-field" id="pk-out" name="teardown" type="text" placeholder="예) 2월 12일 17:00"></div>
+</div>
+<fieldset style="margin:28px 0 0;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:10px;font-weight:500">기기 래핑 <span style="font-weight:400;color:#6B5F59">(선택)</span></legend>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="pk-chip"><input class="pk-in" type="radio" name="wrap" value="안 함">안 함</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="wrap" value="레터링">레터링</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="wrap" value="전체 래핑">전체 래핑</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="wrap" value="미정">미정</label>
+</div>
+</fieldset>
+<fieldset style="margin:28px 0 0;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:10px;font-weight:500">AI 촬영 <span style="font-weight:400;color:#6B5F59">(선택)</span></legend>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="pk-chip"><input class="pk-in" type="radio" name="ai" value="사용">사용</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="ai" value="사용 안 함">사용 안 함</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="ai" value="미정">미정</label>
+</div>
+</fieldset>
+</section>
+<section>
+<h2 style="margin:0 0 22px;font-size:22px;line-height:1.4;font-weight:700">어디로 연락드릴까요?</h2>
+<div class="pk-two">
+<div><label for="pk-company" style="display:block;margin-bottom:8px;font-weight:500">기관명 <span style="color:#B3261E">필수</span></label><input class="pk-field" id="pk-company" name="company" type="text" autocomplete="organization" placeholder="예) OO초등학교"><div data-if="err.company" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">기관명을 적어 주세요.</p></div></div>
+<div><label for="pk-name" style="display:block;margin-bottom:8px;font-weight:500">담당자 성함 <span style="color:#B3261E">필수</span></label><input class="pk-field" id="pk-name" name="person" type="text" autocomplete="name"><div data-if="err.person" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">성함을 적어 주세요.</p></div></div>
+<div><label for="pk-phone" style="display:block;margin-bottom:8px;font-weight:500">연락처 <span style="color:#B3261E">필수</span></label><input class="pk-field" id="pk-phone" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000"><div data-if="err.phone" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">연락처를 다시 확인해 주세요.</p></div></div>
+<div><label for="pk-mail" style="display:block;margin-bottom:8px;font-weight:500">이메일 <span style="color:#B3261E">필수</span></label><input class="pk-field" id="pk-mail" name="email" type="email" autocomplete="email" placeholder="견적서를 받으실 주소"><div data-if="err.email" hidden><p role="alert" style="margin:6px 0 0;color:#B3261E;font-weight:500">이메일 주소를 다시 확인해 주세요.</p></div></div>
+</div>
+<div style="margin-top:28px"><label for="pk-memo" style="display:block;margin-bottom:8px;font-weight:500">더 궁금한 점 <span style="font-weight:400;color:#6B5F59">(선택)</span></label><textarea class="pk-field" id="pk-memo" name="memo" rows="4" style="display:block;resize:vertical"></textarea></div>
+</section>
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend style="padding:0;margin-bottom:18px;font-size:22px;line-height:1.4;font-weight:700">방문하시게 된 경로를 알려주세요 <span style="font-size:16px;font-weight:500;color:#B3261E">필수</span></legend>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="네이버 검색">네이버 검색</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="구글 검색">구글 검색</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="인스타그램">인스타그램</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="지인 소개">지인 소개</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="유사 서비스 경험 (타업체 이용)">유사 서비스 경험 (타업체 이용)</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="기타">기타</label>
+</div>
+<div data-if="other" hidden><div style="margin-top:16px"><label for="pk-other" style="display:block;margin-bottom:8px;font-weight:500">어떤 경로로 오셨나요? <span style="font-weight:400;color:#6B5F59">(선택)</span></label><input class="pk-field" id="pk-other" name="sourceOther" type="text" placeholder="예) 예전에 이용해 봤어요, 블로그 후기"></div></div>
+<div data-if="err.source" hidden><p role="alert" style="margin:10px 0 0;color:#B3261E;font-weight:500">방문 경로를 골라 주세요.</p></div>
+</fieldset>
+<section style="display:flex;flex-direction:column;gap:20px">
+<div style="padding:20px 22px;border-radius:16px;background:#F7F4EF">
+<label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer"><input type="checkbox" name="agree" style="flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#8E0F18"><span><strong>개인정보 수집·이용에 동의해요</strong> <span style="color:#B3261E">필수</span><span style="display:block;margin-top:4px;font-size:15px;color:#5C514C">상담을 위해 성함, 연락처, 이메일, 기관명을 받고 최대 1년 동안 보관해요. 동의하지 않으시면 문의를 접수할 수 없어요.</span></span></label>
+<div data-if="err.agree" hidden><p role="alert" style="margin:10px 0 0;color:#B3261E;font-weight:500">동의하셔야 문의를 보낼 수 있어요.</p></div>
+</div>
+<button class="pk-btn" type="button" style="width:100%;min-height:62px;border:0;border-radius:31px;font:700 19px/1.4 'Noto Sans KR',sans-serif;cursor:pointer">30% 할인 견적 문의하기</button>
+<div data-if="hasErr" hidden><p role="alert" style="margin:0;text-align:center;color:#B3261E;font-weight:500">빨간 글씨로 표시된 항목을 확인해 주세요.</p></div>
+<div data-if="sendErr" hidden><p role="alert" style="margin:0;text-align:center;color:#B3261E;font-weight:500">문의를 보내지 못했어요. 잠시 뒤 다시 누르시거나 전화로 알려 주세요.</p></div>
+<p style="margin:0;text-align:center;color:#6B5F59">&nbsp;[ 빠른 문의 ]&nbsp;<a href="tel:02-338-9181">02-338-9181</a></p>
+</section>
+</form>
+</div>
+<div data-if="done" hidden>
+<section role="status" style="max-width:640px;margin:0 auto;padding:72px 24px 96px;text-align:center">
+<h2 style="margin:0;font-size:28px;line-height:1.4;font-weight:700">할인 문의를 받았어요</h2>
+<p style="margin:10px 0 32px;color:#5C514C">영업시간 기준 1시간 안에 연락드릴게요.</p>
+<dl style="margin:0;padding:26px 28px;border-radius:20px;background:#FBF3E6;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px">
+<dt style="color:#6B5F59">할인코드</dt><dd style="margin:0;font-weight:700;color:#8E0F18">NEWYEAR30</dd>
+<dt style="color:#6B5F59">기관</dt><dd style="margin:0;font-weight:500"><span data-sum="company"></span></dd>
+<dt style="color:#6B5F59">기기</dt><dd style="margin:0;font-weight:500"><span data-sum="device"></span></dd>
+<dt style="color:#6B5F59">지역</dt><dd style="margin:0;font-weight:500"><span data-sum="region"></span></dd>
+<dt style="color:#6B5F59">행사 일정</dt><dd style="margin:0;font-weight:500;white-space:pre-line"><span data-sum="date"></span></dd>
+</dl>
+<a href="/" style="display:inline-block;margin-top:24px">피키픽 홈으로 가기</a>
+</section>
+</div>
+</div>
+<script is:inline>
+(() => {
+// ─────────────────────────────────────────────
+// 1) 연결: /rental 폼은 URL로 보내지 않고 EmailJS SDK + /api/sanity로 보낸다.
+//    그래서 보내는 코드는 아래 두 번째 <script>(window.pkRentalSend)에 있고,
+//    send(data)는 그것을 부르기만 한다.
+// ─────────────────────────────────────────────
+
+// ─────────────────────────────────────────────
+// 2) 새 폼의 답 → 기존 렌탈 문의 항목으로 바꾸기
+//    오른쪽 값은 기존 폼에 보이는 선택지 문구입니다
+// ─────────────────────────────────────────────
+const BOOTH = {
+  '모던피키': '[스탠드형] 모던 피키 (W550 x L550 x H1,570)',
+  '어반피키': '[스탠드형] 어반 피키 (W500 x L500 x H1,440)'
+};
+const AI = { '사용': 'AI 촬영 사용', '사용 안 함': '사용 안함' };
+const WRAP = { '안 함': '래핑 안함', '레터링': '레터링 래핑', '전체 래핑': '전체 래핑' };
+const SOURCE = { '유사 서비스 경험 (타업체 이용)': '유사 서비스 이용 경험' };
+
+function toRental(f) {
+  const v = (k) => String(f.get(k) || '').trim();
+  const colors = f.getAll('color').join(', ');
+  return {
+    boothType: f.getAll('device').map((d) => BOOTH[d]),
+    eventName: v('event') || '미정',
+    company: '[신년30%][' + v('org') + '] ' + v('company'),
+    person: v('person'),
+    phone: v('phone'),
+    email: v('email'),
+    place: v('region') + ' / ' + (v('place') || '주소 미정'),
+    schedule: v('date'),
+    teardown: v('teardown') || '미정',
+    ai: AI[v('ai')] || '미정',
+    wrap: WRAP[v('wrap')] || '미정',
+    // /rental은 기타를 "기타: 적은 내용"으로 보낸다
+    source: v('source') === '기타'
+      ? (v('sourceOther') ? '기타: ' + v('sourceOther') : '기타')
+      : SOURCE[v('source')] || v('source'),
+    memo: [
+      '[할인코드: NEWYEAR30] 신년 교육기관·공공기관 30% 할인',
+      '기관 유형: ' + v('org'),
+      colors && '어반피키 희망 색상: ' + colors,
+      '설치 일정: ' + (v('setup') || '미정'),
+      v('sourceOther') && '방문 경로(기타): ' + v('sourceOther'),
+      v('memo') && '문의 내용: ' + v('memo')
+    ].filter(Boolean).join('\n'),
+    agree: 'on'
+  };
+}
+
+async function send(data) {
+  if (typeof window.pkRentalSend !== 'function') throw new Error('NOT_CONNECTED');
+  await window.pkRentalSend(data);
+}
+
+// ─────────────────────────────────────────────
+// 3) 화면 동작
+// ─────────────────────────────────────────────
+const form = document.querySelector('.pk form');
+const box = (k) => document.querySelector('.pk [data-if="' + k + '"]');
+const show = (k, on) => { const b = box(k); if (b) b.hidden = !on; };
+const ERR = { org: 'org', device: 'device', region: 'region', date: 'date', company: 'company', person: 'person', phone: 'phone', email: 'email', source: 'source', agree: 'agree' };
+
+function refresh(e) {
+  const f = new FormData(form);
+  show('target', !!f.get('org'));
+  show('urban', f.getAll('device').includes('어반피키'));
+  if (!f.getAll('device').includes('어반피키')) form.querySelectorAll('[name=color]').forEach((c) => { c.checked = false; });
+  show('other', f.get('source') === '기타');
+  if (e && ERR[e.target.name]) show('err.' + e.target.name, false);
+}
+form.addEventListener('input', refresh);
+window.addEventListener('pageshow', () => refresh());
+form.addEventListener('submit', (e) => e.preventDefault());
+
+function check(f) {
+  const v = (k) => String(f.get(k) || '').trim();
+  const bad = {
+    org: !v('org'), device: !f.getAll('device').length, region: !v('region'), date: !v('date'),
+    company: !v('company'), person: !v('person'), phone: v('phone').replace(/\D/g, '').length < 9,
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')), source: !v('source'), agree: !f.get('agree')
+  };
+  for (const k in bad) show('err.' + k, bad[k]);
+  const any = Object.values(bad).some(Boolean);
+  show('hasErr', any);
+  if (any) [...form.querySelectorAll('[role=alert]')].find((a) => a.offsetParent).scrollIntoView({ block: 'center' });
+  return !any;
+}
+
+const btn = form.querySelector('button');
+btn.addEventListener('click', async () => {
+  const f = new FormData(form);
+  show('sendErr', false);
+  if (!check(f)) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = '보내는 중...';
+  try {
+    await send(toRental(f));
+    const colors = f.getAll('color').join(', ');
+    const put = (k, t) => { document.querySelector('.pk [data-sum="' + k + '"]').textContent = t; };
+    put('company', f.get('company') + ' (' + f.get('org') + ')');
+    put('device', f.getAll('device').map((d) => d === '어반피키' && colors ? d + ' (' + colors + ')' : d).join(', '));
+    put('region', f.get('region')); put('date', f.get('date'));
+    show('open', false); show('done', true);
+    window.scrollTo(0, 0);
+    (window.dataLayer = window.dataLayer || []).push({ event: 'newyear2027_inquiry' });
+  } catch (err) {
+    console.error('신년 할인 문의 전송 실패:', err.message);
+    show('sendErr', true);
+  } finally { btn.disabled = false; btn.textContent = label; }
+});
+})();
+</script>
+<script>
+  // /rental(src/pages/rental.astro)의 전송 부분과 같은 곳, 같은 항목으로 보낸다.
+  // 1) EmailJS 렌탈 템플릿으로 메일  2) /api/sanity submitInquiry로 관리자 문의함 저장
+  // 메일이 실패하면 예외를 던져 화면에 실패 안내가 나오고, 저장 실패는 /rental처럼 성공으로 둔다.
+  type NewyearInquiry = {
+    boothType: string[]; eventName: string; company: string; person: string; phone: string;
+    email: string; place: string; schedule: string; teardown: string; ai: string; wrap: string;
+    source: string; memo: string;
+  };
+
+  (window as any).pkRentalSend = async (d: NewyearInquiry) => {
+    const templateParams = {
+      to_email: 'pickypic.photobooth@gmail.com',
+      event_name: d.eventName,
+      company_name: d.company,
+      contact_name: d.person,
+      contact_phone: d.phone,
+      contact_email: d.email,
+      install_location: d.place,
+      event_schedule: d.schedule,
+      removal_schedule: d.teardown,
+      booth_type: d.boothType.join(', '),
+      wrapping: d.wrap,
+      ai_shooting: d.ai,
+      additional_message: [d.memo, `AI 촬영: ${d.ai}`, `방문경로: ${d.source}`].join('\n'),
+      visit_route: d.source,
+    };
+
+    const emailjs = await import('@emailjs/browser');
+    await emailjs.default.send('service_lo0iveb', 'template_zyud66s', templateParams, 'DiKfjM0kSilVVTle_');
+
+    try {
+      await fetch('/api/sanity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submitInquiry',
+          data: {
+            inquiryType: '렌탈문의',
+            name: templateParams.contact_name,
+            phone: templateParams.contact_phone,
+            email: templateParams.contact_email,
+            company: templateParams.company_name,
+            eventName: templateParams.event_name,
+            eventDate: templateParams.event_schedule,
+            message: `설치장소: ${templateParams.install_location}\n부스타입: ${templateParams.booth_type}\nAI 촬영: ${templateParams.ai_shooting}\n래핑: ${templateParams.wrapping}\n철거: ${templateParams.removal_schedule}\n방문경로: ${templateParams.visit_route}\n추가메시지: ${templateParams.additional_message}`,
+            language: 'ko',
+          },
+        }),
+      });
+    } catch (sanityErr) {
+      console.error('Sanity save error:', sanityErr);
+      const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
+      dataLayer.push({ event: 'form_error', form_id: 'newyear2027_inquiry', error_type: 'sanity_save' });
+    }
+  };
+</script>
+</BaseLayout>
