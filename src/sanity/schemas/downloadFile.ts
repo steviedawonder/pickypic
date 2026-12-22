@@ -48,6 +48,20 @@ export const downloadFile = defineType({
       },
     }),
     defineField({
+      name: 'language',
+      title: '언어',
+      type: 'string',
+      description: '제품소개 페이지를 이 언어로 볼 때 이 파일이 다운로드됩니다. 그 언어 파일이 없으면 한국어 파일이 나갑니다.',
+      options: {
+        list: [
+          { title: '한국어', value: 'ko' },
+          { title: 'English', value: 'en' },
+          { title: '日本語', value: 'jp' },
+        ],
+      },
+      initialValue: 'ko',
+    }),
+    defineField({
       name: 'file',
       title: '파일',
       type: 'file',

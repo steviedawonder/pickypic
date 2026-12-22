@@ -252,7 +252,8 @@ export async function deleteCollaborationRequest(id: string) {
 export async function fetchPopupBanners() {
   return sanityFetch(`*[_type == "popupBanner"] {
     _id, isActive, linkUrl, altText,
-    image { asset-> { _id, url } }
+    image { asset-> { _id, url } },
+    video { asset-> { _id, url } }, videoWidth, videoHeight
   }`);
 }
 
@@ -271,7 +272,7 @@ export async function deletePopupBanner(id: string) {
 // ── Download Files ──
 export async function fetchDownloadFiles() {
   return sanityFetch(`*[_type == "downloadFile"] | order(order asc) {
-    _id, displayName, category, isActive, order, linkedProducts,
+    _id, displayName, category, language, isActive, order, linkedProducts,
     "fileUrl": file.asset->url,
     "fileName": file.asset->originalFilename,
     "fileSize": file.asset->size

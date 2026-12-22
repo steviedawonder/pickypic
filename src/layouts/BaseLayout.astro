@@ -458,7 +458,8 @@ const graph: Node[] = [
       });
       var formStarted = false;
       document.addEventListener('input', function (e) {
-        if (formStarted || !(e.target instanceof Element) || !e.target.closest('#rental-form')) return;
+        // isTrusted: /rental?ai=1 pre-selects an answer by dispatching its own input event.
+        if (formStarted || !e.isTrusted || !(e.target instanceof Element) || !e.target.closest('.rk form')) return;
         formStarted = true;
         window.dataLayer.push({ event: 'form_start', form_id: 'rental_inquiry' });
       });

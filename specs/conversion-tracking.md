@@ -21,7 +21,7 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
    - `rental_inquiry_submit`과 네이버 전환을 `generate_lead`(rental)로 옮긴다.
    - Meta 픽셀 기본 태그(`1403…`)를 "Window 로드됨"으로 늦춘다(성능 스펙의 지연 로드 결정과 맞춤).
 2. **사이트 코드**
-   - `form_start`: 렌탈 폼(`#rental-form` 또는 그 폼)의 첫 입력에서 페이지당 한 번 보낸다. `form_id: 'rental_inquiry'`
+   - `form_start`: 렌탈 폼(`.rk form`, 2026-12-22 개편)에 방문자가 처음 입력할 때 페이지당 한 번 보낸다. `form_id: 'rental_inquiry'`
    - `cta_click`: `/rental`로 가는 링크를 누르면 보낸다. `link_location`은 `hero`/`header`/`footer`/`floating`/`content`
    - 둘 다 `BaseLayout.astro`의 기존 위임 클릭 리스너 옆에 둔다.
 3. **관리자 데이터**(사장님이 직접): 관리자 → 설정 → 코드 삽입 → **Head Meta Tags** 칸에서 `<!-- Meta Pixel Code -->`부터 `<!-- End Meta Pixel Code -->`까지(그 칸의 내용 전체)를 지우고 저장한다. 관리자 Meta Pixel ID 칸(`1971393370916797`)은 그대로 둔다.

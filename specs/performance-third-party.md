@@ -36,13 +36,13 @@
     - `retro.cta.products`
     - 띄어쓰기 1곳(`collab.form_desc` "맞춰작성")
   - 예외 1곳: `/rental` 설치 장소 placeholder. HTML의 "EX) 더현대서울 00층 등"은 2026-04-16 폼 개선 때 새로 넣은 문구인데, 사전의 옛 문구("설치 장소 주소를 입력해주세요")에 가려 한 번도 보이지 않았다. HTML 쪽을 살리고 ko 사전을 그에 맞춘다.
-  - `/rental` 폼에서 사전에 없는 17개 키(방문 경로 선택지, "미정" 안내 문구, 일정 placeholder 2개)에 en·jp 번역을 넣는다. 지금은 EN·JP로 바꿔도 한국어로 남는다.
+  - `/rental` 폼에서 사전에 없는 17개 키(방문 경로 선택지, "미정" 안내 문구, 일정 placeholder 2개)에 en·jp 번역을 넣는다. 지금은 EN·JP로 바꿔도 한국어로 남는다. → 2026-12-22 폼 개편으로 `rental.form.*`가 대신하며, 쓰지 않게 된 15개를 지웠다.
 - **GSAP 제거**: `BaseLayout`의 GSAP + ScrollTrigger를 IntersectionObserver와 CSS transition으로 바꾸고 `gsap` 패키지를 뺀다.
   - 클래스(`gs-fade-up` 등 6종), 대상(첫 화면 아래 요소만), 시작 지점(요소 위쪽이 화면 85%에 닿을 때, 한 번만), 이동 거리·시간·감속 곡선은 지금과 같게 둔다.
   - `prefers-reduced-motion: reduce`이면 애니메이션 없이 바로 보인다.
 - **이미지**
   - 랜딩 3곳(`/photobooth-rental`, `/popup-photobooth`, `/corporate-event`)과 `/en`의 제품 사진, 그리고 제품 팝업의 사진은 이미 만들어 둔 `public/images/products/web/*-photo.webp`(높이 960px)를 쓴다. 작은 원본만 있는 모델은 그대로 둔다.
-  - `/rental` 제품 카드의 `rental-*.jpg`는 `scripts/build-web-images.mjs`로 `public/images/rental/web/rental-N-{360,600}.webp`를 만들고 `srcset`·`sizes`로 쓴다.
+  - `/rental` 제품 카드의 `rental-*.jpg`는 `scripts/build-web-images.mjs`로 `public/images/rental/web/rental-N-{360,600}.webp`를 만들고 `srcset`·`sizes`로 쓴다. → 2026-12-22 폼 개편(PR #51)으로 이 카드가 없어져 파생 이미지와 생성 코드를 지웠다. 새 폼의 글꼴(Gloock)도 자체 호스팅한다.
   - 원본 JPG는 이미지 사이트맵·`/en/singapore-photobooth`·OG가 가리키므로 지우지 않는다.
 - **AI 페이지 전용 글꼴 자체 호스팅**: 4곳의 Google Fonts `<link>`와 preconnect를 지운다.
   - Archivo(너비 112%, 굵기 800)는 `@fontsource-variable/archivo`의 가변 글꼴 파일을 쓴다. `src/styles/ai-fonts.css`에서 이름을 `Archivo` 그대로 두고 굵기 800·너비 112%로 고정한 `@font-face`를 직접 선언한다. Google은 이 한 가지 모양만 보냈기 때문에, 다른 굵기를 요청한 곳(`.arrow`, FAQ `+` 등)도 이 모양으로 보였다. 값을 고정해야 지금처럼 보인다. 라틴 파일이 90KB로 Google 파일(37KB)보다 크지만, 렌더링을 막지 않는 늦은 로드라서 받아들인다.

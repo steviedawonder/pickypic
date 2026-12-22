@@ -102,7 +102,7 @@
 - **주의**
   - 고객정보 문서는 반드시 `private.<uuid>` ID로 저장한다(CLAUDE.md 규칙 6).
   - 전환 이벤트 `generate_lead`는 메일 발송이 성공한 뒤에 보낸다. Sanity 저장이 실패하면 `form_error`(sanity_save)를 보낸다.
-  - 렌탈 폼(`rental.astro`, 927줄)이 사이트에서 가장 큰 페이지다.
+  - 렌탈 폼(`rental.astro`, 538줄)은 2026-12-22에 카드 선택 방식으로 개편됐다. 스펙은 `specs/rental-form-redesign.md`.
 
 ## 6. 다국어·해외
 - **파일**
