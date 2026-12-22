@@ -7,9 +7,7 @@ import ServiceSchema from '@components/seo/ServiceSchema.astro';
 import FAQSchema from '@components/seo/FAQSchema.astro';
 import { sanityClient, faqQueries } from '../sanity/client';
 
-const emailjsServiceId = 'service_lo0iveb';
-const emailjsTemplateId = 'template_zyud66s';
-const emailjsPublicKey = 'DiKfjM0kSilVVTle_';
+// EmailJS 서비스·템플릿·공개 키는 아래 렌탈 문의 전송 <script>(pkRentalSend)에 있다.
 
 // EN/JP translation supplements (used until Sanity admin enters translations)
 // If Sanity has questionEn/answerEn filled in, those take priority.
@@ -73,17 +71,6 @@ try {
   // Sanity 연결 실패 시 빈 FAQ
 }
 
-const rentalProducts = [
-  { image: '/images/rental/rental-1.jpg', labelKo: '테이블 타입 _ 모던 레트로피키 (영수증 사진)', labelEn: 'Table _ Modern Retro Picky' },
-  { image: '/images/rental/rental-2.jpg', labelKo: '테이블 타입 _ 어반 레트로피키 (영수증 사진)', labelEn: 'Table _ Urban Retro Picky' },
-  { image: '/images/rental/rental-3.jpg', labelKo: '테이블 타입 _ 모던 미니피키', labelEn: 'Table _ Modern Mini Picky' },
-  { image: '/images/rental/rental-4.jpg', labelKo: '테이블 타입 _ 어반 미니피키', labelEn: 'Table _ Urban Mini Picky' },
-  { image: '/images/rental/rental-5.jpg', labelKo: '스탠드 타입 _ 모던피키', labelEn: 'Stand _ Modern Picky' },
-  { image: '/images/rental/rental-6.jpg', labelKo: '스탠드 타입 _ 클래식피키', labelEn: 'Stand _ Classic Picky' },
-  { image: '/images/rental/rental-7.jpg', labelKo: '스탠드 타입 _ 어반피키', labelEn: 'Stand _ Urban Picky' },
-  { image: '/images/rental/rental-8.jpg', labelKo: '부스 타입 _ 아웃도어피키', labelEn: 'Booth _ Outdoor Picky' },
-  { image: '/images/rental/rental-9.jpg', labelKo: '부스 타입 _ 에어피키', labelEn: 'Booth _ Air Picky' },
-];
 ---
 
 <BaseLayout
@@ -104,819 +91,448 @@ const rentalProducts = [
           <span class="block text-2xl lg:text-[clamp(2.5rem,6vw,4.5rem)] font-bold tracking-[0.04em] leading-none" style="font-family: 'Montserrat', sans-serif;">RENTAL</span>
           <span class="block mt-2 text-sm lg:text-lg font-semibold tracking-tight" data-i18n="rental.h1">포토부스 대여 · 렌탈 문의</span>
         </h1>
-        <a href="/products" class="text-sm border border-gray-400 rounded-full px-5 py-2 text-primary hover:bg-primary hover:text-white transition-colors lg:hidden" data-i18n="rental.btn_products">제품소개</a>
-      </div>
-      <p class="mt-3 text-sm lg:text-base text-secondary leading-relaxed max-w-2xl" data-i18n="rental.hero_desc">
-        피키픽 포토부스는 "어디에나 어울리는 포토부스"를 슬로건으로, 장소와 상황에 구애받지 않는 새로운 포토부스 경험을 만듭니다. 스탠드형·테이블형·부스형 등 9종 이상의 라인업을 갖추고 있으며, 누적 16,000건 이상의 브랜드 팝업·기업 행사를 진행한 경험으로 완벽한 솔루션을 제공합니다.
-      </p>
-    </div>
-  </section>
-
-  <!-- Product Carousel -->
-  <section class="pb-0 lg:pb-0 bg-white overflow-hidden" aria-label="렌탈 제품 갤러리">
-    <div class="relative mx-auto max-w-7xl px-6 lg:px-8 gs-fade-up">
-      <div class="relative">
-        <!-- Carousel Track -->
-        {/* scroll-px-* matches the px-* gutter. Without it the first snap point
-            sits 24px in, so ~1s after load the browser scrolled the track by
-            itself; Chrome stops measuring LCP at that scroll, and /rental
-            reported no LCP at all (Lighthouse NO_LCP/NO_FCP). Cards now rest
-            on the gutter instead of jumping flush to the screen edge. */}
-        <div id="rental-carousel" class="flex gap-4 lg:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory scroll-px-6 lg:scroll-px-8 pb-1 -mx-6 px-6 lg:-mx-8 lg:px-8" style="scrollbar-width: none; -ms-overflow-style: none;">
-          {rentalProducts.map((product, i) => (
-            <article class="flex-shrink-0 w-[calc(50%-8px)] sm:w-[300px] lg:w-[320px] snap-start">
-              <div class="overflow-hidden bg-bg-light mb-2 rounded-sm">
-                <img
-                  src={product.image}
-                  alt={`피키픽 포토부스 렌탈 ${product.labelKo} — ${product.labelEn}`}
-                  class="w-full h-auto transition-transform duration-500 hover:scale-105"
-                  loading={i < 4 ? 'eager' : 'lazy'}
-                  width="600"
-                  height="550"
-                />
-              </div>
-              <p class="text-[11px] lg:text-xs text-primary font-medium leading-snug">{product.labelKo}</p>
-              <p class="text-[10px] lg:text-[11px] text-secondary leading-snug mt-0.5">{product.labelEn}</p>
-            </article>
-          ))}
-        </div>
-
-        <!-- Pagination Dots (mobile) -->
-        <div class="flex justify-center gap-1.5 mt-1 lg:hidden" id="rental-dots">
-          {rentalProducts.map((_, i) => (
-            <span class:list={['rental-dot w-2 h-2 rounded-full', i === 0 ? 'bg-primary' : 'bg-gray-300']} data-index={i}></span>
-          ))}
-        </div>
-
-        <!-- Navigation Arrows -->
-        <button
-          type="button"
-          id="carousel-prev"
-          class="absolute left-0 top-[calc(50%-40px)] -translate-y-1/2 -translate-x-2 z-10 w-10 h-10 bg-white/90 border border-border-light flex items-center justify-center hover:bg-primary hover:text-white transition-colors duration-200 hidden lg:flex"
-          aria-label="이전 제품 보기"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-        <button
-          type="button"
-          id="carousel-next"
-          class="absolute right-0 top-[calc(50%-40px)] -translate-y-1/2 translate-x-2 z-10 w-10 h-10 bg-white/90 border border-border-light flex items-center justify-center hover:bg-primary hover:text-white transition-colors duration-200 hidden lg:flex"
-          aria-label="다음 제품 보기"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </button>
       </div>
     </div>
   </section>
 
-  <!-- Rental Inquiry Form Section -->
-  <section class="pt-6 pb-8 lg:pt-8 lg:pb-10 bg-bg-light" aria-labelledby="rental-form-heading">
-    <div class="mx-auto max-w-3xl px-6 lg:px-8">
-      <!-- Section Heading -->
-      <div class="mb-5">
-        <h2 id="rental-form-heading" class="text-2xl lg:text-3xl font-bold text-primary tracking-tight" data-i18n="rental.inquiry_title">렌탈 문의</h2>
-        <p class="mt-2 text-sm lg:text-base text-secondary leading-relaxed" data-i18n="rental.inquiry_desc">
-          희망하시는 렌탈 내용을 아래 양식에 맞춰 작성 부탁드립니다!<br />
-          해당 부서에서 순차적으로 답변드릴 예정입니다. (영업 시간 기준 1시간 이내)
-        </p>
-      </div>
+  <!-- Rental Inquiry Form Section (redesign: specs/rental-form-redesign.md) -->
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" />
+  <section aria-label="렌탈 문의 양식" data-i18n-aria="rental.form.aria">
+<style is:inline>
+/* 사이트 공통 CSS의 p·li·dd 줄간격(1.8)이 이 폼 디자인(1.6)을 바꾸지 않게 한다 */
+.rk :where(p,li,dd){line-height:inherit}
+.rk{min-height:100%;background:#F6F6F4;color:#1E1E1E;font-family:'Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all}
+.rk *{box-sizing:border-box}
+/* 일본어는 띄어쓰기가 없어 keep-all이면 줄이 바뀌지 않는다 */
+html[lang=ja] .rk{word-break:normal;overflow-wrap:anywhere}
+.rk a{color:#1E1E1E}
+.rk-in{position:absolute;opacity:0;width:1px;height:1px}
+.rk-box{background:#fff;border-radius:24px;padding:36px 36px 40px}
+.rk-h{margin:0;font-size:22px;line-height:1.4;font-weight:700}
+.rk-sub{margin:4px 0 20px;color:#6B6B6B}
+.rk-req{font-size:14px;font-weight:500;color:#D32F2F;margin-left:2px}
+.rk-opt{font-weight:400;color:#6B6B6B}
+.rk-label{display:block;margin-bottom:8px;font-weight:500}
+.rk-hint{margin:6px 0 0;font-size:14px;color:#6B6B6B}
+.rk-err{color:#C62828;font-weight:500;font-size:15px}
+.rk-field{width:100%;min-height:52px;padding:13px 16px;border:1px solid #D6D6D3;border-radius:12px;background:#fff;color:#1E1E1E;font:400 16px/1.5 'Noto Sans KR',sans-serif}
+.rk-field::placeholder{color:#8C8C8C}
+.rk-field:hover{border-color:#A3A3A0}
+.rk-field:focus{outline:3px solid rgba(30,30,30,.15);border-color:#1E1E1E}
+textarea.rk-field{min-height:120px;resize:vertical}
+.rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rk-card{position:relative;display:flex;flex-direction:column;cursor:pointer;border:1px solid #E2E0DD;border-radius:18px;overflow:hidden;background:#fff;transition:border-color .15s,box-shadow .15s}
+.rk-card:hover{border-color:#1E1E1E}
+.rk-card:has(input:checked){border-color:#1E1E1E;box-shadow:0 0 0 2px #1E1E1E}
+.rk-img{display:block;width:100%;height:200px;object-fit:contain;padding:16px 14px 8px}
+.rk-cap{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 8px 14px;background:#fff;border-top:1px solid #EFEEEC;text-align:center;flex:1}
+.rk-type{font-size:12px;color:#6B6B6B;line-height:1.5}
+.rk-name{font-size:16px;line-height:1.4}
+.rk-size{font-size:13px;color:#6B6B6B;line-height:1.5}
+.rk-tick{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;border:1px solid #BDBBB8;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center}
+.rk-card:has(input:checked) .rk-tick{background:#1E1E1E;border-color:#1E1E1E;color:#fff}
+.rk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rk-chip{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 18px;border:1px solid #D6D6D3;border-radius:23px;background:#fff;cursor:pointer;font-size:15px;line-height:1.4;transition:border-color .15s,background-color .15s}
+.rk-chip:hover{border-color:#1E1E1E}
+.rk-chip:has(input:checked){background:#1E1E1E;border-color:#1E1E1E;color:#fff;font-weight:700}
+.rk-chip:has(input:focus-visible),.rk-card:has(input:focus-visible),.rk-btn:focus-visible{outline:3px solid #F2C200;outline-offset:2px}
+.rk-links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}
+.rk-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.rk-colorbox{margin-top:16px;padding:20px 22px 22px;border-radius:16px;background:#F6F6F4;display:flex;flex-direction:column;gap:20px}
+.rk-colors{margin:0;padding:0;border:0;min-width:0}
+.rk-sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:14px 6px;margin-top:4px}
+.rk-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;line-height:1.4;cursor:pointer;text-align:center}
+.rk-dot{width:48px;height:48px;border-radius:12px;border:1px solid rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.rk-dot svg{opacity:0}.rk-sw:hover .rk-dot{border-color:#1E1E1E}
+.rk-sw:has(input:checked){font-weight:700}.rk-sw:has(input:checked) .rk-dot{box-shadow:0 0 0 2px #F6F6F4,0 0 0 4px #1E1E1E}.rk-sw:has(input:checked) svg{opacity:1}
+.rk-sw:has(input:focus-visible) .rk-dot{outline:3px solid #F2C200;outline-offset:5px}
+.rk-dvs{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.rk-dv{padding:18px 20px 20px;border-radius:16px;border:1px solid #E2E0DD;background:#FAFAF8}
+.rk-dv-h{margin:0 0 12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.rk-dv-h strong{font-size:17px}.rk-dv-h span{font-size:14px;color:#6B6B6B}
+.rk-dv .rk-prs{display:flex;flex-wrap:wrap;gap:12px}
+.rk-dv .rk-pr{width:132px}
+.rk-dv .rk-prv{background:#fff;height:140px}
+.rk-print{margin-top:16px;padding:20px 22px 22px;border-radius:16px;border:1px solid #ECEBE8}
+.rk-prs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 10px}.rk-prs>sc-if{display:contents}
+.rk-pr{display:flex;flex-direction:column;align-items:center;text-align:center}
+.rk-prv{height:150px;width:100%;display:flex;align-items:center;justify-content:center;background:#F6F6F4;border-radius:12px;margin-bottom:10px}
+.rk-prn{font-size:14px;line-height:1.4}
+.rk-prd{font-size:12px;line-height:1.5;color:#4A4A4A}
+.rk-prm{margin-top:4px;font-size:11.5px;line-height:1.4;color:#8A8A8A}
+.rk .rk-ny{display:flex;align-items:center;gap:18px;padding:16px 22px;border-radius:18px;background:#A3121B;color:#FFF3DF;text-decoration:none;margin-bottom:8px}
+.rk .rk-ny:hover{background:#8E0F18}
+.rk-ny-yr{flex:none;font:400 22px/1.1 Gloock,serif;color:#FFE2B8}
+.rk-ny-tx{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.rk-ny-tx strong{font-size:17px;line-height:1.4}
+.rk-ny-tx span{font-size:13px;line-height:1.4;opacity:.85}
+.rk-ny-go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:20px;background:#FFF3DF;color:#8E0F18;font-size:14px;font-weight:700}
+.rk .rk-ny:focus-visible{outline:3px solid #F2C200;outline-offset:3px}
+.rk-off .rk-chip{cursor:not-allowed;color:#A3A3A0;background:#F2F2F0;border-color:#E4E4E1}.rk-off .rk-chip:hover{border-color:#E4E4E1}
+.rk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+.rk-stack{display:flex;flex-direction:column;gap:22px}
+.rk-btn{width:100%;min-height:60px;border:0;border-radius:30px;background:#1E1E1E;color:#fff;font:700 18px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}
+.rk-btn:hover{background:#000}
+@media (max-width:640px){.rk-dv{padding:16px 14px 18px}.rk-dv .rk-prs{gap:10px}.rk-dv .rk-pr{width:calc(50% - 5px)}.rk-dv .rk-prv{height:130px}.rk .rk-ny{flex-wrap:wrap;gap:6px 12px;padding:16px 18px}.rk-ny-yr{font-size:18px;width:100%}.rk-ny-go{width:100%;justify-content:center;margin-top:6px}.rk-prs{grid-template-columns:repeat(2,minmax(0,1fr))}.rk-print{padding:18px 14px 20px}.rk-sws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}.rk-colorbox{padding:18px 14px 20px}.rk-box{padding:26px 18px 30px;border-radius:20px}.rk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rk-img{height:150px;padding:14px 10px 6px}.rk-two{grid-template-columns:minmax(0,1fr)}.rk-tick{width:22px;height:22px;right:8px;top:8px}}
+.rk [hidden]{display:none!important}
+.rk-btn:disabled{opacity:.6;cursor:wait}
+</style>
+<div class="rk">
+<div data-if="open">
+<form style="max-width:768px;margin:0 auto;padding:48px 24px 88px;display:flex;flex-direction:column;gap:20px">
+<a class="rk-ny" hidden href="/newyear2027" data-show-from="2026-12-31T18:00:00+09:00" data-show-until="2027-03-31T23:59:59+09:00"><span class="rk-ny-yr">WELCOME 2027</span><span class="rk-ny-tx"><strong data-i18n="rental.form.ny_title">교육기관·공공기관이라면 렌탈 비용 30% 할인</strong><span data-i18n="rental.form.ny_sub">모던피키·어반피키 · 2027.01.01 - 03.31 행사</span></span><span class="rk-ny-go"><span data-i18n="rental.form.ny_go">할인 문의하기</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+<div style="padding:0 4px 12px">
+<p id="rental-form-desc" style="margin:0;color:#4A4A4A" data-i18n="rental.form.desc">아래 내용을 남겨 주시면 영업시간 기준 1시간 안에 견적을 안내드려요.<br>정해지지 않은 내용은 대략적으로 적어 주셔도 괜찮아요.</p>
+</div>
 
-      <form id="rental-form" class="space-y-4" novalidate
-        data-emailjs-service={emailjsServiceId}
-        data-emailjs-template={emailjsTemplateId}
-        data-emailjs-key={emailjsPublicKey}
-      >
-        <!-- 포토부스 타입 -->
-        <fieldset>
-          <legend class="text-lg font-bold text-primary mb-3 tracking-tight flex items-center gap-1">
-            <span data-i18n="rental.booth_type">포토부스 타입</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-1" aria-label="필수"></span>
-          </legend>
+<fieldset class="rk-box" style="margin:0;border:0;min-width:0">
+<legend style="float:left;width:100%;padding:0" class="rk-h"><span data-i18n="rental.form.device_q">어떤 기기가 필요하세요?</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></legend>
+<p class="rk-sub" style="clear:both" data-i18n="rental.form.device_multi">여러 개 골라도 돼요.</p>
+<div class="rk-grid">
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[스탠드형] 모던 피키 (W550 x L550 x H1,570)" data-short="모던피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/modern.webp" alt="모던피키" class="rk-img" data-i18n-aria="rental.form.modern"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.stand">스탠드형</span><strong class="rk-name" data-i18n="rental.form.modern">모던피키</strong><span class="rk-size">55×55×157cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[스탠드형] 클래식 피키 (W550 x L550 x H1,570)" data-short="클래식피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/classic.webp" alt="클래식피키" class="rk-img" data-i18n-aria="rental.form.classic"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.stand">스탠드형</span><strong class="rk-name" data-i18n="rental.form.classic">클래식피키</strong><span class="rk-size">55×55×157cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[스탠드형] 어반 피키 (W500 x L500 x H1,440)" data-short="어반피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/urban.webp" alt="어반피키" class="rk-img" data-i18n-aria="rental.form.urban"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.stand">스탠드형</span><strong class="rk-name" data-i18n="rental.form.urban">어반피키</strong><span class="rk-size">55×55×144cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[테이블형] 모던 미니 (W330 x L330 x H390)" data-short="모던 미니피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/modern-mini.webp" alt="모던 미니피키" class="rk-img" data-i18n-aria="rental.form.modern_mini"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.table">테이블형</span><strong class="rk-name" data-i18n="rental.form.modern_mini">모던 미니피키</strong><span class="rk-size">33×33×39cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[테이블형] 어반 미니 (W350 x L350 x H400)" data-short="어반 미니피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/urban-mini.webp" alt="어반 미니피키" class="rk-img" data-i18n-aria="rental.form.urban_mini"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.table">테이블형</span><strong class="rk-name" data-i18n="rental.form.urban_mini">어반 미니피키</strong><span class="rk-size">35×35×40cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[테이블형] [영수증 사진기] 모던 레트로피키 (W290 x L290 x H310)" data-short="모던 레트로피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/modern-retro.webp" alt="모던 레트로피키" class="rk-img" data-i18n-aria="rental.form.modern_retro"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.table_receipt">테이블형 · 영수증 사진</span><strong class="rk-name" data-i18n="rental.form.modern_retro">모던 레트로피키</strong><span class="rk-size">29×29×31cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[테이블형] [영수증 사진기] 어반 레트로 피키 (W190 x L230 x H316)" data-short="어반 레트로피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/urban-retro.webp" alt="어반 레트로피키" class="rk-img" data-i18n-aria="rental.form.urban_retro"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.table_receipt">테이블형 · 영수증 사진</span><strong class="rk-name" data-i18n="rental.form.urban_retro">어반 레트로피키</strong><span class="rk-size">19×23×32cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[부스형] 아웃도어 피키 (W1,400 x L1,000 x H2,050)" data-short="아웃도어피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/outdoor.webp" alt="아웃도어피키" class="rk-img" data-i18n-aria="rental.form.outdoor"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.booth">부스형</span><strong class="rk-name" data-i18n="rental.form.outdoor">아웃도어피키</strong><span class="rk-size">140×100×205cm</span></span></label>
+<label class="rk-card"><input class="rk-in" type="checkbox" name="device" value="[부스형] 에어 피키 (Booth: W930 x L930 x H2,350 / Kiosk: W500 x L600 x H1,200)" data-short="에어피키"><span class="rk-tick"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><img src="/rental/air.webp" alt="에어피키" class="rk-img" data-i18n-aria="rental.form.air"><span class="rk-cap"><span class="rk-type" data-i18n="rental.form.booth_set">부스형 · 부스+키오스크 세트</span><strong class="rk-name" data-i18n="rental.form.air">에어피키</strong><span class="rk-size" data-i18n="rental.form.air_size">부스 93×93×235cm<br>키오스크 50×60×120cm</span></span></label>
+</div>
+<div data-if="err.device" hidden><p role="alert" class="rk-err" style="margin:12px 0 0" data-i18n="rental.form.err_device">기기를 하나 이상 골라 주세요.</p></div>
 
-          <div class="space-y-1.5">
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/urban-mini-picky-line.png" data-img-right="/images/products/urban-mini-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="urban-mini" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_table">[테이블형]</span> 어반 미니 <span class="text-secondary">(W350 x L350 x H400)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/modern-mini-picky-line.png" data-img-right="/images/products/modern-mini-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="modern-mini" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_table">[테이블형]</span> 모던 미니 <span class="text-secondary">(W330 x L330 x H390)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/modern-retro-picky-line.png" data-img-right="/images/products/modern-retro-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="modern-retro" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_table">[테이블형]</span> <span class="font-semibold" data-i18n="rental.type_receipt">[영수증 사진기]</span> 모던 레트로피키 <span class="text-secondary">(W290 x L290 x H310)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/urban-retro-picky-line.png" data-img-right="/images/products/urban-retro-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="urban-retro" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_table">[테이블형]</span> <span class="font-semibold" data-i18n="rental.type_receipt">[영수증 사진기]</span> 어반 레트로 피키 <span class="text-secondary">(W190 x L230 x H316)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/modern-picky-line.png" data-img-right="/images/products/modern-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="modern-picky" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_stand">[스탠드형]</span> 모던 피키 <span class="text-secondary">(W550 x L550 x H1,570)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/classic-picky-line.png" data-img-right="/images/products/classic-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="classic-picky" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_stand">[스탠드형]</span> 클래식 피키 <span class="text-secondary">(W550 x L550 x H1,570)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/urban-picky-line.png" data-img-right="/images/products/urban-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="urban-picky" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_stand">[스탠드형]</span> 어반 피키 <span class="text-secondary">(W500 x L500 x H1,440)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/air-picky-line.png" data-img-right="/images/products/air-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="air-picky" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_booth">[부스형]</span> 에어 피키 <span class="text-secondary">(Booth: W930 x L930 x H2,350 / Kiosk: W500 x L600 x H1,200)</span></span>
-              </label>
-              <label class="booth-label flex w-fit items-start gap-3 cursor-pointer group" data-img-left="/images/products/outdoor-picky-line.png" data-img-right="/images/products/outdoor-picky-photo.webp">
-                <input type="checkbox" name="boothType" value="outdoor-picky" class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-                <span class="text-sm text-primary group-hover:text-primary-light transition-colors"><span class="font-semibold" data-i18n="rental.type_booth">[부스형]</span> 아웃도어 피키 <span class="text-secondary">(W1,400 x L1,000 x H2,050)</span></span>
-              </label>
-          </div>
-        </fieldset>
+<div data-if="anySel" hidden><div class="rk-dvs"><p class="rk-hint" style="margin:0" data-i18n="rental.form.print_hint">고른 기기별로 뽑을 수 있는 사진이에요. 색상은 일정에 따라 어려울 수 있어 확인 후 안내드려요.</p><div data-if="d_modern" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.modern">모던피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-2x6.webp" alt="2×6인치 예시: 네 컷이 세로로 이어진 띠 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p26_alt"></div><strong class="rk-prn" data-i18n="rental.form.p26">2×6인치</strong><span class="rk-prd" data-i18n="rental.form.p26_d">네컷 띠 · 5×15cm</span></li></ul></div></div><div data-if="d_classic" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.classic">클래식피키</strong><span data-i18n="rental.form.print_only">이렇게 출력돼요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><div aria-hidden="true" style="width:94px;height:132px;background:#CFB08A;padding:8px 8px 0;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:4px"><div style="font:700 9px/1 Georgia,serif;letter-spacing:.06em;color:#2B2118;text-align:center;border-bottom:1px solid #2B2118;padding-bottom:3px">PICKY TIMES</div><img src="/rental/print-2x4-a.webp" alt="" style="display:block;width:100%;height:58px;object-fit:cover;object-position:top;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply"><div style="display:flex;flex-direction:column;gap:3px"><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;width:70%;background:#5a4630;opacity:.5"></i></div></div></div><strong class="rk-prn" data-i18n="rental.form.kraft">A4 · A5 크라프트지</strong><span class="rk-prd" data-i18n="rental.form.kraft_d">영자신문 느낌 · 흑백</span></li></ul></div></div><div data-if="d_urban" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.urban">어반피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-2x6.webp" alt="2×6인치 예시: 네 컷이 세로로 이어진 띠 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p26_alt"></div><strong class="rk-prn" data-i18n="rental.form.p26">2×6인치</strong><span class="rk-prd" data-i18n="rental.form.p26_d">네컷 띠 · 5×15cm</span></li></ul><fieldset class="rk-colors" style="margin-top:18px"><legend class="rk-label" style="padding:0;margin:0"><span data-i18n="rental.form.color">희망 색상</span> <span class="rk-opt" data-i18n="rental.form.opt_multi">(선택, 여러 개 가능)</span></legend><div class="rk-sws"><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="오렌지"><span class="rk-dot" style="background:#FFA25B;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_orange">오렌지</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="블루"><span class="rk-dot" style="background:#2E69B4;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_blue">블루</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="피치"><span class="rk-dot" style="background:#FFD3B4;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_peach">피치</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="핑크"><span class="rk-dot" style="background:#FFBBC0;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_pink">핑크</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="화이트"><span class="rk-dot" style="background:#FFFFFF;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_white">화이트</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="그린"><span class="rk-dot" style="background:#367261;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_green">그린</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="라임"><span class="rk-dot" style="background:#DCEED7;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_lime">라임</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="크랜베리"><span class="rk-dot" style="background:#CB4643;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_cranberry">크랜베리</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUrban" value="퍼플그레이"><span class="rk-dot" style="background:#755C64;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_purplegray">퍼플그레이</span></label></div></fieldset></div></div><div data-if="d_modern_mini" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.modern_mini">모던 미니피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><div style="display:flex;gap:3px" role="img" aria-label="2×4인치 3분할 예시: 한 장을 세 장으로 나눈 사진" data-i18n-aria="rental.form.p24_alt"><img src="/rental/print-2x4-a.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"><img src="/rental/print-2x4-b.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"><img src="/rental/print-2x4-c.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"></div></div><strong class="rk-prn" data-i18n="rental.form.p24">2×4인치 3분할</strong><span class="rk-prd" data-i18n="rental.form.p24_d">한 장을 3장으로 · 5×10cm</span></li></ul></div></div><div data-if="d_urban_mini" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.urban_mini">어반 미니피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><div style="display:flex;gap:3px" role="img" aria-label="2×4인치 3분할 예시: 한 장을 세 장으로 나눈 사진" data-i18n-aria="rental.form.p24_alt"><img src="/rental/print-2x4-a.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"><img src="/rental/print-2x4-b.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"><img src="/rental/print-2x4-c.webp" alt="" style="display:block;width:34px;height:68px;box-shadow:0 2px 8px rgba(0,0,0,.14)"></div></div><strong class="rk-prn" data-i18n="rental.form.p24">2×4인치 3분할</strong><span class="rk-prd" data-i18n="rental.form.p24_d">한 장을 3장으로 · 5×10cm</span></li></ul><fieldset class="rk-colors" style="margin-top:18px"><legend class="rk-label" style="padding:0;margin:0"><span data-i18n="rental.form.color">희망 색상</span> <span class="rk-opt" data-i18n="rental.form.opt_multi">(선택, 여러 개 가능)</span></legend><div class="rk-sws"><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="크랜베리"><span class="rk-dot" style="background:#CB4643;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_cranberry">크랜베리</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="브라운"><span class="rk-dot" style="background:#836047;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_brown">브라운</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="퍼플그레이"><span class="rk-dot" style="background:#755C64;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_purplegray">퍼플그레이</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="핑크"><span class="rk-dot" style="background:#FFBBC0;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_pink">핑크</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="오렌지"><span class="rk-dot" style="background:#FFA25B;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_orange">오렌지</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="옐로우"><span class="rk-dot" style="background:#FFE46E;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_yellow">옐로우</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="퍼플"><span class="rk-dot" style="background:#645FA2;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_purple">퍼플</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="블루"><span class="rk-dot" style="background:#2E69B4;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_blue">블루</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="그린"><span class="rk-dot" style="background:#367261;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_green">그린</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="라임"><span class="rk-dot" style="background:#DCEED7;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_lime">라임</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUmini" value="화이트"><span class="rk-dot" style="background:#FFFFFF;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_white">화이트</span></label></div></fieldset></div></div><div data-if="d_modern_retro" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.modern_retro">모던 레트로피키</strong><span data-i18n="rental.form.print_only">이렇게 출력돼요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-receipt.webp" alt="영수증 용지 예시: 흑백으로 인쇄된 영수증 사진" style="display:block;height:124px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.receipt_alt"></div><strong class="rk-prn" data-i18n="rental.form.receipt">영수증 용지</strong><span class="rk-prd" data-i18n="rental.form.receipt_d">영수증 사진 · 흑백</span></li></ul></div></div><div data-if="d_urban_retro" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.urban_retro">어반 레트로피키</strong><span data-i18n="rental.form.print_only">이렇게 출력돼요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-receipt.webp" alt="영수증 용지 예시: 흑백으로 인쇄된 영수증 사진" style="display:block;height:124px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.receipt_alt"></div><strong class="rk-prn" data-i18n="rental.form.receipt">영수증 용지</strong><span class="rk-prd" data-i18n="rental.form.receipt_d">영수증 사진 · 흑백</span></li></ul><fieldset class="rk-colors" style="margin-top:18px"><legend class="rk-label" style="padding:0;margin:0"><span data-i18n="rental.form.color">희망 색상</span> <span class="rk-opt" data-i18n="rental.form.opt_multi">(선택, 여러 개 가능)</span></legend><div class="rk-sws"><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="크랜베리"><span class="rk-dot" style="background:#CB4643;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_cranberry">크랜베리</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="브라운"><span class="rk-dot" style="background:#836047;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_brown">브라운</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="퍼플그레이"><span class="rk-dot" style="background:#755C64;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_purplegray">퍼플그레이</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="핑크"><span class="rk-dot" style="background:#FFBBC0;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_pink">핑크</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="오렌지"><span class="rk-dot" style="background:#FFA25B;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_orange">오렌지</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="옐로우"><span class="rk-dot" style="background:#FFE46E;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_yellow">옐로우</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="퍼플"><span class="rk-dot" style="background:#645FA2;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_purple">퍼플</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="블루"><span class="rk-dot" style="background:#2E69B4;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_blue">블루</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="그린"><span class="rk-dot" style="background:#367261;color:#fff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_green">그린</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="라임"><span class="rk-dot" style="background:#DCEED7;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_lime">라임</span></label><label class="rk-sw"><input class="rk-in" type="checkbox" name="colorUretro" value="화이트"><span class="rk-dot" style="background:#FFFFFF;color:#1E1E1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"></path></svg></span><span data-i18n="rental.form.c_white">화이트</span></label></div></fieldset></div></div><div data-if="d_outdoor" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.outdoor">아웃도어피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-2x6.webp" alt="2×6인치 예시: 네 컷이 세로로 이어진 띠 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p26_alt"></div><strong class="rk-prn" data-i18n="rental.form.p26">2×6인치</strong><span class="rk-prd" data-i18n="rental.form.p26_d">네컷 띠 · 5×15cm</span></li><li class="rk-pr"><div class="rk-prv"><div aria-hidden="true" style="width:94px;height:132px;background:#CFB08A;padding:8px 8px 0;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:4px"><div style="font:700 9px/1 Georgia,serif;letter-spacing:.06em;color:#2B2118;text-align:center;border-bottom:1px solid #2B2118;padding-bottom:3px">PICKY TIMES</div><img src="/rental/print-2x4-a.webp" alt="" style="display:block;width:100%;height:58px;object-fit:cover;object-position:top;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply"><div style="display:flex;flex-direction:column;gap:3px"><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;width:70%;background:#5a4630;opacity:.5"></i></div></div></div><strong class="rk-prn" data-i18n="rental.form.kraft">A4 · A5 크라프트지</strong><span class="rk-prd" data-i18n="rental.form.kraft_d">영자신문 느낌 · 흑백</span></li></ul></div></div><div data-if="d_air" hidden><div class="rk-dv"><p class="rk-dv-h"><strong data-i18n="rental.form.air">에어피키</strong><span data-i18n="rental.form.print_choose">이 중 골라서 출력해요</span></p><ul class="rk-prs"><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-4x6.webp" alt="4×6인치 예시: 네 컷이 들어간 엽서 크기 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p46_alt"></div><strong class="rk-prn" data-i18n="rental.form.p46">4×6인치</strong><span class="rk-prd" data-i18n="rental.form.p46_d">엽서 크기 · 10×15cm</span></li><li class="rk-pr"><div class="rk-prv"><img src="/rental/print-2x6.webp" alt="2×6인치 예시: 네 컷이 세로로 이어진 띠 사진" style="display:block;height:122px;width:auto;box-shadow:0 2px 8px rgba(0,0,0,.14)" data-i18n-aria="rental.form.p26_alt"></div><strong class="rk-prn" data-i18n="rental.form.p26">2×6인치</strong><span class="rk-prd" data-i18n="rental.form.p26_d">네컷 띠 · 5×15cm</span></li><li class="rk-pr"><div class="rk-prv"><div aria-hidden="true" style="width:94px;height:132px;background:#CFB08A;padding:8px 8px 0;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:4px"><div style="font:700 9px/1 Georgia,serif;letter-spacing:.06em;color:#2B2118;text-align:center;border-bottom:1px solid #2B2118;padding-bottom:3px">PICKY TIMES</div><img src="/rental/print-2x4-a.webp" alt="" style="display:block;width:100%;height:58px;object-fit:cover;object-position:top;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply"><div style="display:flex;flex-direction:column;gap:3px"><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;background:#5a4630;opacity:.5"></i><i style="display:block;height:2px;width:70%;background:#5a4630;opacity:.5"></i></div></div></div><strong class="rk-prn" data-i18n="rental.form.kraft">A4 · A5 크라프트지</strong><span class="rk-prd" data-i18n="rental.form.kraft_d">영자신문 느낌 · 흑백</span></li></ul></div></div></div></div>
+<div class="rk-links"><a class="rk-link" href="/products" target="_blank" rel="noopener"><span data-i18n="rental.form.spec_link">기기 상세 스펙 보기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a><a class="rk-link" href="/portfolio" target="_blank" rel="noopener"><span data-i18n="rental.form.case_link">실제 행사 사진 보기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a></div>
+</fieldset>
 
-        <!-- Booth Preview Popup (desktop only) -->
-        <div id="booth-preview" class="hidden fixed z-50 bg-white shadow-xl rounded-lg border border-border/30 p-3 pointer-events-none transition-opacity duration-150" style="width: 380px;">
-          <div class="flex gap-2">
-            <img id="preview-left" src="" alt="피키픽 포토부스 제품 라인아트 — 포토부스 렌탈 모델 도면" class="w-1/2 h-auto object-contain bg-gray-50 rounded" />
-            <img id="preview-right" src="" alt="피키픽 포토부스 제품 실물 사진 — 포토부스 대여 모델" class="w-1/2 h-auto object-contain bg-gray-50 rounded" />
-          </div>
-        </div>
+<section class="rk-box">
+<h3 class="rk-h" style="margin-bottom:22px" data-i18n="rental.form.event_h">행사를 알려주세요</h3>
+<div class="rk-stack">
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend class="rk-label" style="padding:0"><span data-i18n="rental.form.region">행사 지역</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></legend>
+<div class="rk-chips"><label class="rk-chip"><input class="rk-in" type="radio" name="region" value="서울·경기·인천"><span data-i18n="rental.form.r_seoul">서울·경기·인천</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="region" value="충청·대전·세종·강원"><span data-i18n="rental.form.r_central">충청·대전·세종·강원</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="region" value="경상·전라"><span data-i18n="rental.form.r_south">경상·전라</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="region" value="제주"><span data-i18n="rental.form.r_jeju">제주</span></label></div>
+<div data-if="err.region" hidden><p role="alert" class="rk-err" style="margin:8px 0 0" data-i18n="rental.form.err_region">지역을 골라 주세요.</p></div>
+</fieldset>
+<div class="rk-two">
+<div><label for="rk-place" class="rk-label"><span data-i18n="rental.form.place">설치 주소</span> <span class="rk-opt" data-i18n="rental.form.opt_tbd">(미정이면 비워 두세요)</span></label><input class="rk-field" id="rk-place" name="place" type="text" autocomplete="street-address" placeholder="예) 서울 성동구 OO로 12" data-i18n-placeholder="rental.form.place_ph"></div>
+<div><label for="rk-event" class="rk-label"><span data-i18n="rental.form.event">행사명</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></label><input class="rk-field" id="rk-event" name="eventName" type="text" placeholder="예) 브랜드 팝업스토어, 사내 행사" data-i18n-placeholder="rental.form.event_ph"></div>
+</div>
+<div><label for="rk-date" class="rk-label"><span data-i18n="rental.form.date">행사 일정 및 운영 시간</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></label><textarea class="rk-field" id="rk-date" name="schedule" rows="3" style="min-height:96px" placeholder="예) 3월 14일 10:00-18:00 (8시간)&#10;여러 날짜인 경우 모두 적어주세요" data-i18n-placeholder="rental.form.date_ph"></textarea><p class="rk-hint" data-i18n="rental.form.date_hint">미정이면 대략적인 일정만 적으셔도 돼요.</p><div data-if="err.schedule" hidden><p role="alert" class="rk-err" style="margin:6px 0 0" data-i18n="rental.form.err_date">행사 일정과 운영 시간을 대략이라도 적어 주세요.</p></div></div>
+<div class="rk-two">
+<div><label for="rk-setup" class="rk-label"><span data-i18n="rental.form.setup">설치 일정</span> <span class="rk-opt" data-i18n="rental.form.opt_tbd">(미정이면 비워 두세요)</span></label><input class="rk-field" id="rk-setup" name="setup" type="text" placeholder="예) 3월 14일 08:00" data-i18n-placeholder="rental.form.setup_ph"></div>
+<div><label for="rk-down" class="rk-label"><span data-i18n="rental.form.down">철거 일정</span> <span class="rk-opt" data-i18n="rental.form.opt_tbd">(미정이면 비워 두세요)</span></label><input class="rk-field" id="rk-down" name="teardown" type="text" placeholder="예) 3월 14일 19:00" data-i18n-placeholder="rental.form.down_ph"></div>
+</div>
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend class="rk-label" style="padding:0"><span data-i18n="rental.form.wrap">기기 래핑</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></legend>
+<div class="rk-chips"><label class="rk-chip"><input class="rk-in" type="radio" name="wrap" value="래핑 안함"><span data-i18n="rental.form.wrap_none">안 함</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="wrap" value="레터링 래핑"><span data-i18n="rental.form.wrap_letter">레터링</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="wrap" value="전체 래핑"><span data-i18n="rental.form.wrap_full">전체 래핑</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="wrap" value="미정"><span data-i18n="rental.form.tbd">미정</span></label></div>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend class="rk-label" style="padding:0"><span data-i18n="rental.form.ai">AI 촬영</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></legend>
+<div data-if="aiOk"><div class="rk-chips"><label class="rk-chip"><input class="rk-in" type="radio" name="ai" value="AI 촬영 사용"><span data-i18n="rental.form.use">사용</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="ai" value="사용 안함"><span data-i18n="rental.form.use_no">사용 안 함</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="ai" value="미정"><span data-i18n="rental.form.tbd">미정</span></label></div><div data-if="aiMixed" hidden><p class="rk-hint" data-i18n="rental.form.ai_mixed">클래식피키·레트로피키는 AI 촬영이 안 돼요. 다른 기기에만 적용돼요.</p></div></div><div data-if="noAi" hidden><div class="rk-chips rk-off" aria-disabled="true"><span class="rk-chip" data-i18n="rental.form.use">사용</span><span class="rk-chip" data-i18n="rental.form.use_no">사용 안 함</span><span class="rk-chip" data-i18n="rental.form.tbd">미정</span></div><p class="rk-hint" data-i18n="rental.form.ai_no">고르신 기기(클래식피키·레트로피키)는 AI 촬영을 할 수 없어요.</p></div>
+<div class="rk-links" style="margin-top:4px"><a class="rk-link" href="/ai-photobooth" target="_blank" rel="noopener"><span data-i18n="rental.form.ai_link">AI 포토부스 알아보기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a></div>
+</fieldset>
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend class="rk-label" style="padding:0"><span data-i18n="rental.form.pc">퍼스널컬러 촬영</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></legend>
+<div data-if="aiOk"><div class="rk-chips"><label class="rk-chip"><input class="rk-in" type="radio" name="personalColor" value="사용"><span data-i18n="rental.form.use">사용</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="personalColor" value="사용 안 함"><span data-i18n="rental.form.use_no">사용 안 함</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="personalColor" value="미정"><span data-i18n="rental.form.tbd">미정</span></label></div><div data-if="aiMixed" hidden><p class="rk-hint" data-i18n="rental.form.pc_mixed">클래식피키·레트로피키는 퍼스널컬러 촬영이 안 돼요. 다른 기기에만 적용돼요.</p></div></div><div data-if="noAi" hidden><div class="rk-chips rk-off" aria-disabled="true"><span class="rk-chip" data-i18n="rental.form.use">사용</span><span class="rk-chip" data-i18n="rental.form.use_no">사용 안 함</span><span class="rk-chip" data-i18n="rental.form.tbd">미정</span></div><p class="rk-hint" data-i18n="rental.form.pc_no">고르신 기기(클래식피키·레트로피키)는 퍼스널컬러 촬영을 할 수 없어요.</p></div>
+<div class="rk-links" style="margin-top:4px"><a class="rk-link" href="/ai-personal-color" target="_blank" rel="noopener"><span data-i18n="rental.form.pc_link">AI 퍼스널컬러 알아보기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L18 6M9 6h9v9"></path></svg></a></div>
+</fieldset>
+</div>
+</section>
 
-        <div class="h-px bg-border-light"></div>
+<section class="rk-box">
+<h3 class="rk-h" style="margin-bottom:22px" data-i18n="rental.form.contact_h">어디로 연락드릴까요?</h3>
+<div class="rk-two">
+<div><label for="rk-company" class="rk-label"><span data-i18n="rental.form.company">회사·단체명</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></label><input class="rk-field" id="rk-company" name="company" type="text" autocomplete="organization" placeholder="예) 피키글로벌" data-i18n-placeholder="rental.form.company_ph"><p class="rk-hint" data-i18n="rental.form.company_hint">개인이시면 성함을 적어 주세요.</p><div data-if="err.company" hidden><p role="alert" class="rk-err" style="margin:6px 0 0" data-i18n="rental.form.err_company">회사·단체명을 적어 주세요.</p></div></div>
+<div><label for="rk-person" class="rk-label"><span data-i18n="rental.form.person">담당자 성함</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></label><input class="rk-field" id="rk-person" name="person" type="text" autocomplete="name" placeholder=""><div data-if="err.person" hidden><p role="alert" class="rk-err" style="margin:6px 0 0" data-i18n="rental.form.err_person">성함을 적어 주세요.</p></div></div>
+<div><label for="rk-phone" class="rk-label"><span data-i18n="rental.form.phone">연락처</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></label><input class="rk-field" id="rk-phone" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000"><div data-if="err.phone" hidden><p role="alert" class="rk-err" style="margin:6px 0 0" data-i18n="rental.form.err_phone">연락처를 다시 확인해 주세요.</p></div></div>
+<div><label for="rk-email" class="rk-label"><span data-i18n="rental.form.email">이메일</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></label><input class="rk-field" id="rk-email" name="email" type="email" autocomplete="email" placeholder="견적서를 받으실 주소" data-i18n-placeholder="rental.form.email_ph"><div data-if="err.email" hidden><p role="alert" class="rk-err" style="margin:6px 0 0" data-i18n="rental.form.err_email">이메일 주소를 다시 확인해 주세요.</p></div></div>
+</div>
+<div style="margin-top:22px"><label for="rk-memo" class="rk-label"><span data-i18n="rental.form.memo">더 궁금한 점</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></label><textarea class="rk-field" id="rk-memo" name="memo" placeholder="예) 예상 방문객 수, 원하는 출력 크기, 설치 공간의 제약 등" data-i18n-placeholder="rental.form.memo_ph"></textarea></div>
+</section>
 
-        <!-- 행사 & 담당자 정보 -->
-        <div class="space-y-3">
-          <div>
-            <label for="event-name" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.event_name">행사명</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="event-name"
-              name="eventName"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="행사명을 입력해주세요"
-              data-i18n-placeholder="rental.event_name_placeholder"
-            />
-          </div>
+<section class="rk-box">
+<fieldset style="margin:0;padding:0;border:0;min-width:0">
+<legend class="rk-h" style="padding:0;margin-bottom:16px"><span data-i18n="rental.form.source">방문하시게 된 경로를 알려주세요</span> <span class="rk-req" data-i18n="rental.form.required">필수</span></legend>
+<div class="rk-chips"><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="네이버 검색"><span data-i18n="rental.form.s_naver">네이버 검색</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="구글 검색"><span data-i18n="rental.form.s_google">구글 검색</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="인스타그램"><span data-i18n="rental.form.s_insta">인스타그램</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="지인 소개"><span data-i18n="rental.form.s_friend">지인 소개</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="유사 서비스 이용 경험"><span data-i18n="rental.form.s_similar">유사 서비스 경험 (타업체 이용)</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="재이용"><span data-i18n="rental.form.s_again">재이용</span></label><label class="rk-chip"><input class="rk-in" type="radio" name="source" value="기타"><span data-i18n="rental.form.s_other">기타</span></label></div>
+<div data-if="other" hidden><div style="margin-top:16px"><div><label for="rk-other" class="rk-label"><span data-i18n="rental.form.other_q">어떤 경로로 오셨나요?</span> <span class="rk-opt" data-i18n="rental.form.opt">(선택)</span></label><input class="rk-field" id="rk-other" name="sourceOther" type="text" placeholder="예) 블로그 후기, 행사장에서 보고" data-i18n-placeholder="rental.form.other_ph"></div></div></div>
+<div data-if="err.source" hidden><p role="alert" class="rk-err" style="margin:8px 0 0" data-i18n="rental.form.err_source">방문 경로를 골라 주세요.</p></div>
+</fieldset>
+</section>
 
-          <div>
-            <label for="company-name" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.company_name">개인 or 사업자명</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="company-name"
-              name="companyName"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="개인명 또는 사업자명을 입력해주세요"
-              data-i18n-placeholder="rental.company_name_placeholder"
-            />
-          </div>
+<section style="display:flex;flex-direction:column;gap:16px;margin-top:4px">
+<div style="padding:20px 22px;border-radius:16px;background:#fff">
+<label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer"><input type="checkbox" name="agree" style="flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#1E1E1E"><span><strong data-i18n="rental.form.agree">개인정보 수집·이용에 동의해요</strong> <span class="rk-req" data-i18n="rental.form.required">필수</span><span style="display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#555" data-i18n="rental.form.agree_desc">수집 항목: 성함, 연락처, 이메일, 소속/회사명<br>수집 목적: 렌탈 문의 상담 및 답변<br>보유 기간: 문의 접수 후 상담 완료 시까지 (최대 1년)<br>동의를 거부하실 수 있으나, 거부 시 렌탈 문의가 제한됩니다.</span></span></label>
+<div data-if="err.agree" hidden><p role="alert" class="rk-err" style="margin:10px 0 0" data-i18n="rental.form.err_agree">동의하셔야 문의를 보낼 수 있어요.</p></div>
+</div>
+<button class="rk-btn" type="button"><span data-if="idle" data-i18n="rental.form.submit">견적 문의하기</span><span data-if="sending" hidden data-i18n="rental.form.sending">보내는 중...</span></button>
+<div data-if="hasErr" hidden><p role="alert" class="rk-err" style="margin:0;text-align:center" data-i18n="rental.form.err_any">빨간 글씨로 표시된 항목을 확인해 주세요.</p></div>
+<div data-if="sendErr" hidden><p role="alert" style="margin:0;text-align:center;color:#B3261E;font-weight:500" data-i18n="rental.form.err_send">문의를 보내지 못했어요. 잠시 뒤 다시 누르시거나 전화로 알려 주세요.</p></div>
+<div style="text-align:center;color:#4A4A4A;line-height:1.8"><p style="margin:0;font-weight:700;color:#1E1E1E" data-i18n="rental.form.quick">[빠른문의]</p><p style="margin:0"><a href="tel:02-338-9181">02-338-9181</a></p><p style="margin:0"><span data-i18n="rental.form.kakao">카카오톡채널 :</span> <a href="https://pf.kakao.com/_qbEMb/chat" target="_blank" rel="noopener" data-i18n="rental.form.kakao_name">피키픽 포토부스</a></p></div>
+</section>
+</form>
+</div>
+<div data-if="done" hidden>
+<section role="status" style="max-width:640px;margin:0 auto;padding:80px 24px 100px;text-align:center">
+<h2 style="margin:0;font-size:28px;line-height:1.4;font-weight:700" data-i18n="rental.form.done_h">문의를 받았어요</h2>
+<p style="margin:10px 0 30px;color:#4A4A4A" data-i18n="rental.form.done_d">영업시간 기준 1시간 안에 연락드릴게요.</p>
+<dl style="margin:0;padding:26px 28px;border-radius:20px;background:#fff;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px">
+<dt style="color:#6B6B6B" data-i18n="rental.form.sum_device">기기</dt><dd style="margin:0;font-weight:500"><span data-sum="device"></span></dd>
+<dt style="color:#6B6B6B" data-i18n="rental.form.sum_region">지역</dt><dd style="margin:0;font-weight:500"><span data-sum="region"></span></dd>
+<dt style="color:#6B6B6B" data-i18n="rental.form.sum_date">행사 일정</dt><dd style="margin:0;font-weight:500;white-space:pre-line"><span data-sum="date"></span></dd>
+<dt style="color:#6B6B6B" data-i18n="rental.form.phone">연락처</dt><dd style="margin:0;font-weight:500"><span data-sum="contact"></span></dd>
+</dl>
+<button type="button" id="inquiry-result-confirm" class="rk-btn" style="margin-top:28px;max-width:320px" data-i18n="rental.form.ok">확인</button>
+</section>
+</div>
+</div>
+<script is:inline>
+(() => {
+// ─────────────────────────────────────────────
+// 1) 연결: 기존 /rental 폼은 URL로 보내지 않고 EmailJS SDK + /api/sanity로 보낸다.
+//    보내는 코드는 rental.astro 아래쪽 <script>의 window.pkRentalSend에 있고,
+//    send(data)는 그것을 부르기만 한다.
+// ─────────────────────────────────────────────
+// 2) 새 폼의 답 → 기존 렌탈 문의 항목
+//    기기·AI·래핑·방문 경로의 value는 이미 기존 폼의 선택지 문구와 같습니다.
+//    기존 폼에 없는 항목(지역, 설치 일정, 색상, 퍼스널컬러, 기타 경로)은 메모에 붙입니다.
+// ─────────────────────────────────────────────
+const NO_AI = ['클래식피키', '모던 레트로피키', '어반 레트로피키'];
+const COLOR = { '어반피키': 'colorUrban', '어반 미니피키': 'colorUmini', '어반 레트로피키': 'colorUretro' };
 
-          <div>
-            <label for="contact-name" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.contact_name">담당자 성함</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="contact-name"
-              name="contactName"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="담당자 성함을 입력해주세요"
-              data-i18n-placeholder="rental.contact_name_placeholder"
-            />
-          </div>
+function picked(form) {
+  return [...form.querySelectorAll('[name=device]:checked')].map((c) => ({ value: c.value, name: c.dataset.short }));
+}
 
-          <div>
-            <label for="contact-phone" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.contact_phone">담당자 연락처</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="tel"
-              id="contact-phone"
-              name="contactPhone"
-              required
-              pattern="[0-9]{2,3}-?[0-9]{3,4}-?[0-9]{4}"
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="010-0000-0000"
-            />
-          </div>
+function toRental(f, devs) {
+  const v = (k) => String(f.get(k) || '').trim();
+  const noAi = devs.length && devs.every((d) => NO_AI.includes(d.name));
+  return {
+    boothType: devs.map((d) => d.value),
+    eventName: v('eventName') || '미정',
+    company: v('company'),
+    person: v('person'),
+    phone: v('phone'),
+    email: v('email'),
+    place: v('region') + ' / ' + (v('place') || '주소 미정'),
+    schedule: v('schedule'),
+    teardown: v('teardown') || '미정',
+    ai: noAi ? '사용 안함' : (v('ai') || '미정'),
+    wrap: v('wrap') || '미정',
+    // 기존 폼은 기타를 "기타: 적은 내용"으로 보낸다
+    source: v('source') === '기타' ? '기타: ' + v('sourceOther') : v('source'),
+    memo: [
+      ...devs.filter((d) => COLOR[d.name] && f.getAll(COLOR[d.name]).length)
+        .map((d) => d.name + ' 희망 색상: ' + f.getAll(COLOR[d.name]).join(', ')),
+      '퍼스널컬러 촬영: ' + (noAi ? '사용 안 함' : (v('personalColor') || '미정')),
+      '설치 일정: ' + (v('setup') || '미정'),
+      v('sourceOther') && '방문 경로(기타): ' + v('sourceOther'),
+      v('memo') && '문의 내용: ' + v('memo')
+    ].filter(Boolean).join('\n'),
+    agree: 'on'
+  };
+}
 
-          <div>
-            <label for="contact-email" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.contact_email">담당자 이메일 주소</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="email"
-              id="contact-email"
-              name="contactEmail"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="email@example.com"
-            />
-          </div>
+async function send(data) {
+  if (typeof window.pkRentalSend !== 'function') throw new Error('NOT_CONNECTED');
+  await window.pkRentalSend(data);
+}
 
-          <div>
-            <label for="install-location" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.install_location">설치 장소</span> <span class="text-xs text-secondary font-normal" data-i18n="rental.install_location_note">(*미정 시 대략적인 장소 작성 부탁드립니다.)</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="install-location"
-              name="installLocation"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="EX) 더현대서울 00층 등"
-              data-i18n-placeholder="rental.install_location_placeholder"
-            />
-          </div>
+// ─────────────────────────────────────────────
+// 3) 화면 동작
+// ─────────────────────────────────────────────
+const root = document.querySelector('.rk');
+const form = root.querySelector('form');
+const box = (k) => root.querySelectorAll('[data-if="' + k + '"]');
+const show = (k, on) => box(k).forEach((b) => { b.hidden = !on; });
+const KEY = { '모던피키': 'modern', '클래식피키': 'classic', '어반피키': 'urban', '모던 미니피키': 'modern_mini', '어반 미니피키': 'urban_mini', '모던 레트로피키': 'modern_retro', '어반 레트로피키': 'urban_retro', '아웃도어피키': 'outdoor', '에어피키': 'air' };
+const ERR = ['device', 'region', 'schedule', 'company', 'person', 'phone', 'email', 'source', 'agree'];
 
-          <div>
-            <label for="event-schedule" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.event_schedule">행사 일정</span> <span class="text-xs text-secondary font-normal" data-i18n="rental.event_schedule_note">(*미정 시 대략적인 일정 작성 부탁드립니다.)</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="event-schedule"
-              name="eventSchedule"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="EX) 2025년 1월 1일 ~ 7일 (7일 간)"
-              data-i18n-placeholder="rental.event_schedule_placeholder"
-            />
-          </div>
+// 신년 할인 배너: 정해진 기간에만 보입니다
+const ny = root.querySelector('.rk-ny');
+if (ny) {
+  const now = Date.now();
+  ny.hidden = !(now >= Date.parse(ny.dataset.showFrom) && now <= Date.parse(ny.dataset.showUntil));
+}
 
-          <div>
-            <label for="removal-schedule" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.removal_schedule">철거 일정</span> <span class="text-xs text-secondary font-normal" data-i18n="rental.removal_schedule_note">(*미정 시 대략적인 일정 작성 부탁드립니다.)</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-            </label>
-            <input
-              type="text"
-              id="removal-schedule"
-              name="removalSchedule"
-              required
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="EX) 2025년 1월 1일 ~ 7일 (7일 간)"
-              data-i18n-placeholder="rental.removal_schedule_placeholder"
-            />
-          </div>
-        </div>
+function refresh(e) {
+  const devs = picked(form).map((d) => d.name);
+  for (const [name, k] of Object.entries(KEY)) {
+    const on = devs.includes(name);
+    show('d_' + k, on);
+    if (!on && COLOR[name]) form.querySelectorAll('[name=' + COLOR[name] + ']').forEach((c) => { c.checked = false; });
+  }
+  show('anySel', devs.length > 0);
+  const bad = devs.filter((d) => NO_AI.includes(d)).length;
+  const noAi = devs.length > 0 && bad === devs.length;
+  show('aiOk', !noAi); show('noAi', noAi); show('aiMixed', bad > 0 && !noAi);
+  if (noAi) form.querySelectorAll('[name=ai],[name=personalColor]').forEach((c) => { c.checked = false; });
+  show('other', new FormData(form).get('source') === '기타');
+  if (e && ERR.includes(e.target.name)) show('err.' + e.target.name, false);
+  if (e && e.target.name === 'device') show('err.device', false);
+}
+form.addEventListener('input', refresh);
+window.addEventListener('pageshow', () => refresh());
+form.addEventListener('submit', (e) => e.preventDefault());
 
-        <div class="h-px bg-border-light"></div>
+function check(f) {
+  const v = (k) => String(f.get(k) || '').trim();
+  const bad = {
+    device: !f.getAll('device').length, region: !v('region'), schedule: !v('schedule'),
+    company: !v('company'), person: !v('person'), phone: v('phone').replace(/\D/g, '').length < 9,
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')), source: !v('source'), agree: !f.get('agree')
+  };
+  for (const k in bad) show('err.' + k, bad[k]);
+  const any = Object.values(bad).some(Boolean);
+  show('hasErr', any);
+  if (any) [...form.querySelectorAll('[role=alert]')].find((a) => a.offsetParent).scrollIntoView({ block: 'center' });
+  return !any;
+}
 
-        <!-- AI 촬영 기능 (기종과 별개인 소프트웨어 옵션) -->
-        <fieldset>
-          <legend class="text-sm font-medium text-primary mb-2 flex flex-wrap items-center gap-1">
-            <span data-i18n="rental.ai_shooting">AI 촬영 기능</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5" aria-label="필수"></span>
-            <a href="/ai-photobooth" target="_blank" rel="noopener" class="ml-2 text-xs text-secondary underline underline-offset-2 hover:text-primary" data-i18n="rental.ai_more">AI 포토부스 알아보기</a>
-          </legend>
-          <div class="flex flex-wrap gap-x-4 gap-y-2">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="aiShooting" value="AI 촬영 사용" required class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.ai_use">AI 촬영 사용</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="aiShooting" value="사용 안함" class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.ai_none">사용 안함</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="aiShooting" value="미정" class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.ai_undecided">미정</span>
-            </label>
-          </div>
-          <!-- Shown when AI 촬영 사용 is picked; pre-filled from the gallery wishlist -->
-          <div id="ai-styles-field" class="mt-3 hidden">
-            <label for="ai-styles" class="block text-sm font-medium text-primary mb-1">
-              <span data-i18n="rental.ai_styles">관심 AI 스타일</span> <span class="text-secondary font-normal" data-i18n="rental.ai_styles_optional">(선택)</span>
-              <a href="/ai-photobooth/gallery" target="_blank" rel="noopener" class="ml-2 text-xs text-secondary underline underline-offset-2 hover:text-primary" data-i18n="rental.ai_styles_link">스타일 보기</a>
-            </label>
-            <input id="ai-styles" type="text" maxlength="500"
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="예: 한복, 미래의 나 (갤러리에서 찜하면 자동으로 채워집니다)" data-i18n-placeholder="rental.ai_styles_placeholder" />
-          </div>
-        </fieldset>
+const btn = form.querySelector('.rk-btn');
+btn.addEventListener('click', async () => {
+  const f = new FormData(form);
+  show('sendErr', false);
+  if (!check(f)) return;
+  const devs = picked(form);
+  // 메일에는 한국어 value가 나가고, 완료 화면에는 지금 보이는 언어의 문구를 쓴다.
+  // 보내는 동안 답을 바꿔도 요약이 메일과 어긋나지 않게 보내기 전에 읽어 둔다.
+  const seen = (n) => [...form.querySelectorAll('[name=' + n + ']:checked')].map((c) => (c.closest('label').querySelector('.rk-name') || c.closest('label')).textContent.trim());
+  const names = seen('device');
+  const deviceText = devs.map((d, i) => {
+    const colors = COLOR[d.name] ? seen(COLOR[d.name]) : [];
+    return colors.length ? names[i] + ' (' + colors.join(', ') + ')' : names[i];
+  }).join(', ');
+  const regionText = seen('region')[0] + (String(f.get('place') || '').trim() ? ' · ' + f.get('place') : '');
+  btn.disabled = true; show('idle', false); show('sending', true);
+  try {
+    await send(toRental(f, devs));
+    const put = (k, t) => { root.querySelector('[data-sum="' + k + '"]').textContent = t; };
+    put('device', deviceText);
+    put('region', regionText);
+    put('date', f.get('schedule'));
+    put('contact', f.get('person') + ' · ' + f.get('phone'));
+    show('open', false); show('done', true);
+    window.scrollTo(0, 0);
+    // 전환: 접수에 성공했을 때만 한 번 보냅니다 (GTM 사용자 정의 이벤트 트리거)
+    (window.dataLayer = window.dataLayer || []).push({ event: 'inquiry_submit_success', inquiry_form: 'rental' });
+  } catch (err) {
+    console.error('렌탈 문의 전송 실패:', err.message);
+    show('sendErr', true);
+  } finally { btn.disabled = false; show('idle', true); show('sending', false); }
+});
 
-        <div class="h-px bg-border-light"></div>
-
-        <!-- 래핑 진행 여부 -->
-        <fieldset>
-          <legend class="text-sm font-medium text-primary mb-2 flex items-center gap-1">
-            <span data-i18n="rental.wrapping">래핑 진행 여부</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5" aria-label="필수"></span>
-          </legend>
-          <div class="flex flex-wrap gap-x-4 gap-y-2">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="wrapping" value="래핑 안함" required class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.wrapping_none">래핑 안함</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="wrapping" value="레터링 래핑" class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.wrapping_lettering">레터링 래핑</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="wrapping" value="전체 래핑" class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.wrapping_full">전체 래핑</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="wrapping" value="미정" class="w-4 h-4 accent-primary" />
-              <span class="text-sm text-primary" data-i18n="rental.wrapping_undecided">미정</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="h-px bg-border-light"></div>
-
-        <!-- 방문 경로 -->
-        <div>
-          <label for="visit-route" class="block text-sm font-medium text-primary mb-1">
-            <span data-i18n="rental.visit_route">방문하시게 된 경로</span> <span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 ml-0.5 align-middle" aria-label="필수"></span>
-          </label>
-          <select
-            id="visit-route"
-            name="visitRoute"
-            required
-            class="w-full px-4 py-2 border border-border-light text-sm text-primary focus:outline-none focus:border-primary transition-colors bg-white appearance-none"
-            style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E&quot;); background-repeat: no-repeat; background-position: right 16px center;"
-          >
-            <option value="" selected disabled data-i18n="rental.visit_route_placeholder">선택해주세요</option>
-            <option value="네이버 검색" data-i18n="rental.visit_route_naver">네이버 검색</option>
-            <option value="네이버 블로그" data-i18n="rental.visit_route_naver_blog">네이버 블로그</option>
-            <option value="구글 검색" data-i18n="rental.visit_route_google">구글 검색</option>
-            <option value="인스타그램" data-i18n="rental.visit_route_instagram">인스타그램</option>
-            <option value="인스타그램 광고" data-i18n="rental.visit_route_instagram_ad">인스타그램 광고</option>
-            <option value="지인 소개" data-i18n="rental.visit_route_referral">지인 소개</option>
-            <option value="유사 서비스 이용 경험" data-i18n="rental.visit_route_similar">유사 서비스 이용 경험</option>
-            <option value="재이용" data-i18n="rental.visit_route_reuse">재이용</option>
-            <option value="기타" data-i18n="rental.visit_route_other">기타</option>
-          </select>
-          <div id="visit-route-other-wrap" class="hidden mt-2">
-            <input
-              type="text"
-              id="visit-route-other"
-              name="visitRouteOther"
-              class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors bg-white"
-              placeholder="방문 경로를 직접 입력해주세요"
-              data-i18n-placeholder="rental.visit_route_other_placeholder"
-            />
-          </div>
-        </div>
-
-        <div class="h-px bg-border-light"></div>
-
-        <!-- 기타 문의 사항 -->
-        <div>
-          <label for="additional-message" class="block text-sm font-medium text-primary mb-1" data-i18n="rental.additional">기타 문의 사항</label>
-          <textarea
-            id="additional-message"
-            name="additionalMessage"
-            rows="3"
-            class="w-full px-4 py-2 border border-border-light text-sm text-primary placeholder:text-secondary/50 focus:outline-none focus:border-primary transition-colors resize-none bg-white"
-            placeholder="기타 문의 사항이 있으시면 자유롭게 작성해주세요."
-            data-i18n-placeholder="rental.additional_placeholder"
-          ></textarea>
-        </div>
-
-        <div class="h-px bg-border-light"></div>
-
-        <!-- 개인정보 수집 및 이용 동의 -->
-        <div>
-          <label class="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" id="privacy-agree" name="privacyAgree" required class="w-4 h-4 accent-primary mt-0.5 flex-shrink-0" />
-            <div class="text-sm text-secondary leading-relaxed">
-              <span class="font-semibold text-primary" data-i18n="rental.privacy_title">[필수] 개인정보 수집 및 이용 동의</span>
-              <p class="mt-1 text-xs text-secondary leading-relaxed" data-i18n="rental.privacy_desc">
-                수집 항목: 성함, 연락처, 이메일, 소속/회사명<br />
-                수집 목적: 렌탈 문의 상담 및 답변<br />
-                보유 기간: 문의 접수 후 상담 완료 시까지 (최대 1년)<br />
-                동의를 거부하실 수 있으나, 거부 시 렌탈 문의가 제한됩니다.
-              </p>
-            </div>
-          </label>
-        </div>
-
-        <!-- Submit -->
-        <div class="text-center pt-2">
-          <button
-            type="submit"
-            class="inline-block w-full sm:w-auto px-16 py-4 bg-primary text-white text-base font-semibold tracking-[0.08em] hover:bg-black transition-colors duration-300 cursor-pointer"
-            data-i18n="rental.submit"
-          >
-            문의하기
-          </button>
-        </div>
-      </form>
-    </div>
+// 완료 화면의 확인 버튼 (id="inquiry-result-confirm")
+// 예전 GTM 트리거가 이 id를 썼습니다. GTM을 새 방식으로 바꾼 뒤에도 id는 남겨 둡니다.
+root.querySelector('#inquiry-result-confirm').addEventListener('click', () => {
+  form.reset(); refresh();
+  show('done', false); show('open', true);
+  window.scrollTo(0, 0);
+});
+})();
+</script>
   </section>
 
   <!-- Rental FAQ Section -->
   <FAQSchema items={rentalFAQ} title="렌탈 자주 묻는 질문" titleKey="faq.title_rental" />
 
-  <!-- 문의 완료 모달 -->
-  <div id="inquiry-result-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40" style="display:none;">
-    <div id="inquiry-result-modal" class="relative bg-white rounded-2xl shadow-2xl w-[90vw] max-w-[400px] p-8 text-center">
-      <p id="inquiry-result-message" class="text-base text-gray-800 whitespace-pre-line leading-relaxed"></p>
-      <button id="inquiry-result-confirm" class="mt-6 px-8 py-2.5 bg-black text-white rounded-full text-sm font-medium hover:bg-gray-800 transition-colors cursor-pointer">
-        확인
-      </button>
-    </div>
-  </div>
 </BaseLayout>
 
-<style>
-  /* Hide scrollbar for carousel */
-  #rental-carousel::-webkit-scrollbar {
-    display: none;
-  }
-</style>
-
 <script>
-  // Import i18n translation function
-  function getT(key: string): string {
-    const lang = (localStorage.getItem('pickypic-lang') || 'ko') as 'ko' | 'en' | 'jp';
-    const translations: Record<string, Record<string, string>> = {
-      ko: {
-        'validation.booth_required': '포토부스 타입을 1개 이상 선택해주세요.',
-        'validation.required': '필수 입력 항목입니다.',
-        'validation.email': '올바른 이메일 주소를 입력해주세요.',
-        'validation.phone': '올바른 연락처를 입력해주세요. (예: 010-0000-0000)',
-        'validation.select_required': '항목을 선택해주세요.',
-        'validation.privacy_required': '개인정보 수집 및 이용에 동의해주세요.',
-        'validation.success': '문의가 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.',
-        'validation.error': '전송에 실패했습니다. 잠시 후 다시 시도해주세요.\n또는 pickypic.photobooth@gmail.com으로 직접 문의해주세요.',
-        'rental.submit': '문의하기',
-        'rental.submitting': '전송 중...',
-      },
-      en: {
-        'validation.booth_required': 'Please select at least one photo booth type.',
-        'validation.required': 'This field is required.',
-        'validation.email': 'Please enter a valid email address.',
-        'validation.phone': 'Please enter a valid phone number. (e.g., 010-0000-0000)',
-        'validation.select_required': 'Please select an option.',
-        'validation.privacy_required': 'Please agree to the collection and use of personal information.',
-        'validation.success': 'Your inquiry has been submitted. Our team will contact you shortly.',
-        'validation.error': 'Failed to send. Please try again later.\nOr contact us directly at pickypic.photobooth@gmail.com.',
-        'rental.submit': 'Submit Inquiry',
-        'rental.submitting': 'Sending...',
-      },
-      jp: {
-        'validation.booth_required': 'フォトブースタイプを1つ以上選択してください。',
-        'validation.required': '必須入力項目です。',
-        'validation.email': '正しいメールアドレスを入力してください。',
-        'validation.phone': '正しい連絡先を入力してください。（例：010-0000-0000）',
-        'validation.select_required': '項目を選択してください。',
-        'validation.privacy_required': '個人情報の収集及び利用にご同意ください。',
-        'validation.success': 'お問合せが受付されました。担当者より速やかにご連絡いたします。',
-        'validation.error': '送信に失敗しました。しばらくしてから再度お試しください。\nまたは pickypic.photobooth@gmail.com まで直接お問合せください。',
-        'rental.submit': 'お問合せする',
-        'rental.submitting': '送信中...',
-      },
-    };
-    return translations[lang]?.[key] ?? translations['ko'][key] ?? key;
-  }
-
-  function showInquiryModal(message: string) {
-    const overlay = document.getElementById('inquiry-result-overlay');
-    const msgEl = document.getElementById('inquiry-result-message');
-    const confirmBtn = document.getElementById('inquiry-result-confirm');
-    if (!overlay || !msgEl || !confirmBtn) return;
-
-    msgEl.textContent = message;
-    overlay.style.display = 'flex';
-
-    const close = () => { overlay.style.display = 'none'; };
-    confirmBtn.onclick = close;
-    overlay.onclick = (e) => { if (e.target === overlay) close(); };
-  }
-
-  function initRentalPage() {
-    // Carousel navigation
-    const carousel = document.getElementById('rental-carousel');
-    const prevBtn = document.getElementById('carousel-prev');
-    const nextBtn = document.getElementById('carousel-next');
-
-    if (carousel && prevBtn && nextBtn) {
-      const scrollAmount = 300;
-
-      prevBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-      });
-
-      nextBtn.addEventListener('click', () => {
-        carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-      });
-    }
-
-    // Form validation
-    const form = document.getElementById('rental-form') as HTMLFormElement | null;
-    if (!form) return;
-
-    // Error display helper
-    function showError(input: HTMLElement, message: string) {
-      clearError(input);
-      input.classList.add('!border-red-500');
-      const errorEl = document.createElement('p');
-      errorEl.className = 'text-red-500 text-xs mt-1 form-error';
-      errorEl.textContent = message;
-      input.closest('div, label')?.appendChild(errorEl);
-    }
-
-    function clearError(input: HTMLElement) {
-      input.classList.remove('!border-red-500');
-      const parent = input.closest('div, label');
-      const existing = parent?.querySelector('.form-error');
-      if (existing) existing.remove();
-    }
-
-    // Clear errors on input
-    form.addEventListener('input', (e) => {
-      const target = e.target as HTMLElement;
-      if (target) clearError(target);
-    });
-
-    // 방문 경로 '기타' 선택 시 직접 입력칸 표시
-    const visitRouteSelect = form.querySelector<HTMLSelectElement>('#visit-route');
-    const visitRouteOther = form.querySelector<HTMLInputElement>('#visit-route-other');
-    function toggleVisitRouteOther() {
-      if (!visitRouteSelect || !visitRouteOther) return;
-      const isOther = visitRouteSelect.value === '기타';
-      visitRouteOther.closest('div')?.classList.toggle('hidden', !isOther);
-      visitRouteOther.required = isOther;
-      if (!isOther) clearError(visitRouteOther);
-    }
-    visitRouteSelect?.addEventListener('change', toggleVisitRouteOther);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      // Clear all previous errors
-      form.querySelectorAll('.form-error').forEach(el => el.remove());
-      form.querySelectorAll('.\\!border-red-500').forEach(el => el.classList.remove('!border-red-500'));
-
-      let isValid = true;
-      let firstInvalid: HTMLElement | null = null;
-
-      // Validate booth type (at least one checked)
-      const boothChecks = form.querySelectorAll<HTMLInputElement>('input[name="boothType"]');
-      const anyBoothChecked = Array.from(boothChecks).some(cb => cb.checked);
-      if (!anyBoothChecked) {
-        isValid = false;
-        const legend = form.querySelector('fieldset legend');
-        if (legend) {
-          const errorEl = document.createElement('p');
-          errorEl.className = 'text-red-500 text-xs mt-2 form-error';
-          errorEl.textContent = getT('validation.booth_required');
-          legend.parentElement?.insertBefore(errorEl, legend.nextSibling);
-          if (!firstInvalid) firstInvalid = legend as HTMLElement;
-        }
-      }
-
-      // Validate required text/email/tel inputs
-      const requiredInputs = form.querySelectorAll<HTMLInputElement>('input[required]:not([type="checkbox"]):not([type="radio"])');
-      requiredInputs.forEach(input => {
-        if (!input.value.trim()) {
-          isValid = false;
-          showError(input, getT('validation.required'));
-          if (!firstInvalid) firstInvalid = input;
-        } else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
-          isValid = false;
-          showError(input, getT('validation.email'));
-          if (!firstInvalid) firstInvalid = input;
-        } else if (input.type === 'tel' && !/^[0-9]{2,3}-?[0-9]{3,4}-?[0-9]{4}$/.test(input.value)) {
-          isValid = false;
-          showError(input, getT('validation.phone'));
-          if (!firstInvalid) firstInvalid = input;
-        }
-      });
-
-      // Validate required radios
-      ['aiShooting', 'wrapping'].forEach(name => {
-        const radios = form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`);
-        const anyChecked = Array.from(radios).some(r => r.checked);
-        if (!anyChecked) {
-          isValid = false;
-          const fieldset = radios[0]?.closest('fieldset');
-          if (fieldset && !fieldset.querySelector('.form-error')) {
-            const errorEl = document.createElement('p');
-            errorEl.className = 'text-red-500 text-xs mt-2 form-error';
-            errorEl.textContent = getT('validation.select_required');
-            fieldset.appendChild(errorEl);
-            if (!firstInvalid) firstInvalid = fieldset as HTMLElement;
-          }
-        }
-      });
-
-      // Validate visit route
-      if (visitRouteSelect && !visitRouteSelect.value) {
-        isValid = false;
-        showError(visitRouteSelect, getT('validation.select_required'));
-        if (!firstInvalid) firstInvalid = visitRouteSelect;
-      }
-
-      // Validate privacy agreement
-      const privacyCheck = form.querySelector<HTMLInputElement>('#privacy-agree');
-      if (privacyCheck && !privacyCheck.checked) {
-        isValid = false;
-        const errorEl = document.createElement('p');
-        errorEl.className = 'text-red-500 text-xs mt-2 form-error';
-        errorEl.textContent = getT('validation.privacy_required');
-        privacyCheck.closest('label')?.parentElement?.appendChild(errorEl);
-        if (!firstInvalid) firstInvalid = privacyCheck;
-      }
-
-      if (!isValid) {
-        firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      // Collect form data for EmailJS
-      const checkedBooths = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="boothType"]:checked'))
-        .map(cb => {
-          const label = cb.closest('label')?.querySelector('span')?.textContent?.trim() || cb.value;
-          return label;
-        })
-        .join(', ');
-
-      const wrapping = form.querySelector<HTMLInputElement>('input[name="wrapping"]:checked')?.value || '';
-      const aiShooting = form.querySelector<HTMLInputElement>('input[name="aiShooting"]:checked')?.value || '';
-      const aiStyles = aiShooting === 'AI 촬영 사용'
-        ? (form.querySelector<HTMLInputElement>('#ai-styles')?.value || '').trim()
-        : '';
-
-      const eventName = (form.querySelector<HTMLInputElement>('#event-name')?.value || '').trim();
-      const companyName = (form.querySelector<HTMLInputElement>('#company-name')?.value || '').trim();
-      const contactName = (form.querySelector<HTMLInputElement>('#contact-name')?.value || '').trim();
-      const contactPhone = (form.querySelector<HTMLInputElement>('#contact-phone')?.value || '').trim();
-      const contactEmail = (form.querySelector<HTMLInputElement>('#contact-email')?.value || '').trim();
-      const installLocation = (form.querySelector<HTMLInputElement>('#install-location')?.value || '').trim();
-      const eventSchedule = (form.querySelector<HTMLInputElement>('#event-schedule')?.value || '').trim();
-      const removalSchedule = (form.querySelector<HTMLInputElement>('#removal-schedule')?.value || '').trim();
-      const additionalMessage = (form.querySelector<HTMLTextAreaElement>('#additional-message')?.value || '').trim();
-      const visitRouteValue = visitRouteSelect?.value || '';
-      const visitRoute = visitRouteValue === '기타'
-        ? `기타: ${(visitRouteOther?.value || '').trim()}`
-        : visitRouteValue;
-
-      const templateParams = {
-        // The shared template's To Email is {{to_email}}; /en sends the overseas inbox.
-        to_email: 'pickypic.photobooth@gmail.com',
-        event_name: eventName,
-        company_name: companyName,
-        contact_name: contactName,
-        contact_phone: contactPhone,
-        contact_email: contactEmail,
-        install_location: installLocation,
-        event_schedule: eventSchedule,
-        removal_schedule: removalSchedule,
-        booth_type: checkedBooths,
-        wrapping: wrapping,
-        ai_shooting: aiShooting,
-        // AI 촬영 rides in additional_message too, so it reaches the inbox before the EmailJS template gets its own {{ai_shooting}} slot.
-        additional_message: [
-          additionalMessage || '없음',
-          `AI 촬영: ${aiShooting}`,
-          ...(aiStyles ? [`AI 스타일: ${aiStyles}`] : []),
-          `방문경로: ${visitRoute || '없음'}`,
-        ].join('\n'),
-        visit_route: visitRoute || '없음',
-      };
-
-      // Disable submit button
-      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = getT('rental.submitting');
-      }
-
-      try {
-        const emailjs = await import('@emailjs/browser');
-        const serviceId = form.dataset.emailjsService!;
-        const templateId = form.dataset.emailjsTemplate!;
-        const publicKey = form.dataset.emailjsKey!;
-        await emailjs.default.send(serviceId, templateId, templateParams, publicKey);
-
-        // Conversion signal for GTM/GA4 — event metadata only, no form contents.
-        const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
-        dataLayer.push({
-          event: 'generate_lead',
-          form_id: 'rental_inquiry',
-          lead_type: 'rental',
-          page_language: document.documentElement.lang || 'ko',
-        });
-
-        // Sanity에도 저장 (서버 API 경유, 토큰 노출 없음)
-        try {
-          await fetch('/api/sanity', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'submitInquiry',
-              data: {
-                inquiryType: '렌탈문의',
-                name: templateParams.contact_name,
-                phone: templateParams.contact_phone,
-                email: templateParams.contact_email,
-                company: templateParams.company_name,
-                eventName: templateParams.event_name,
-                eventDate: templateParams.event_schedule,
-                message: `설치장소: ${templateParams.install_location}\n부스타입: ${templateParams.booth_type}\nAI 촬영: ${templateParams.ai_shooting}\n래핑: ${templateParams.wrapping}\n철거: ${templateParams.removal_schedule}\n방문경로: ${templateParams.visit_route}\n추가메시지: ${templateParams.additional_message}`,
-                language: document.documentElement.lang || 'ko',
-              },
-            }),
-          });
-        } catch (sanityErr) {
-          console.error('Sanity save error:', sanityErr);
-          // The inquiry email already went out, so the visitor still sees success.
-          dataLayer.push({ event: 'form_error', form_id: 'rental_inquiry', error_type: 'sanity_save' });
-        }
-
-        showInquiryModal(getT('validation.success'));
-        form.reset();
-        toggleVisitRouteOther();
-      } catch (error) {
-        console.error('EmailJS Error:', error);
-        const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
-        dataLayer.push({ event: 'form_error', form_id: 'rental_inquiry', error_type: 'emailjs' });
-        showInquiryModal(getT('validation.error'));
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = getT('rental.submit');
-        }
-      }
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', initRentalPage);
-  document.addEventListener('astro:after-swap', initRentalPage);
-
-  // Booth type hover preview (desktop only)
-  function initBoothPreview() {
-    const isTouchOnly = 'ontouchstart' in window && !window.matchMedia('(min-width: 1024px)').matches;
-    if (isTouchOnly) return;
-
-    const preview = document.getElementById('booth-preview') as HTMLDivElement | null;
-    const previewLeft = document.getElementById('preview-left') as HTMLImageElement | null;
-    const previewRight = document.getElementById('preview-right') as HTMLImageElement | null;
-    if (!preview || !previewLeft || !previewRight) return;
-
-    const labels = document.querySelectorAll<HTMLLabelElement>('.booth-label');
-
-    labels.forEach((label) => {
-      label.addEventListener('mouseenter', () => {
-        const imgLeft = label.dataset.imgLeft;
-        const imgRight = label.dataset.imgRight;
-        if (!imgLeft || !imgRight) return;
-
-        previewLeft.src = imgLeft;
-        previewRight.src = imgRight;
-        preview.classList.remove('hidden');
-      });
-
-      label.addEventListener('mousemove', (e: MouseEvent) => {
-        const pw = 400;
-        const ph = 250;
-        let x = e.clientX + 20;
-        let y = e.clientY - 100;
-
-        // Keep within viewport
-        if (x + pw > window.innerWidth) x = e.clientX - pw - 20;
-        if (y < 10) y = 10;
-        if (y + ph > window.innerHeight) y = window.innerHeight - ph - 10;
-
-        preview.style.left = x + 'px';
-        preview.style.top = y + 'px';
-      });
-
-      label.addEventListener('mouseleave', () => {
-        preview.classList.add('hidden');
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', initBoothPreview);
-  document.addEventListener('astro:after-swap', initBoothPreview);
-</script>
-
-<script>
+  // 렌탈 문의 폼(.rk)의 전송. 개편 전 폼과 같은 곳으로, 같은 항목 이름과 형식으로 보낸다.
+  // 1) EmailJS 렌탈 템플릿(template_zyud66s)으로 담당자 메일
+  // 2) /api/sanity submitInquiry로 관리자 문의함 저장 ("렌탈문의")
+  // 메일이 실패하면 예외를 던져 폼에 실패 안내가 나오고, 저장 실패는 개편 전처럼 성공으로 둔다.
+  // 개편 전 폼에 있던 dataLayer 신호(generate_lead, form_error)도 그대로 보낸다.
   import { AI_STYLE_WISHLIST_KEY, type AiStyleWish } from '../data/aiStyles';
 
-  // Arriving from the AI 포토부스 page or gallery (/rental?ai=1), or with styles
-  // saved in the gallery, pre-selects "AI 촬영 사용" and fills in those styles.
+  type RentalInquiry = {
+    boothType: string[]; eventName: string; company: string; person: string; phone: string;
+    email: string; place: string; schedule: string; teardown: string; ai: string; wrap: string;
+    source: string; memo: string;
+  };
+
+  // AI 포토부스 페이지·갤러리에서 오면(/rental?ai=1, 또는 갤러리에서 찜한 스타일이 있으면)
+  // 개편 전처럼 "AI 촬영 사용"을 미리 고르고, 찜한 스타일을 메일의 "AI 스타일:" 줄로 보낸다.
   let wished: AiStyleWish[] = [];
   try { wished = JSON.parse(localStorage.getItem(AI_STYLE_WISHLIST_KEY) || '[]'); } catch { /* storage blocked */ }
+  const aiStyles = wished.map((w) => w.name).filter(Boolean).join(', ').slice(0, 500);
 
-  const aiUse = document.querySelector<HTMLInputElement>('input[name="aiShooting"][value="AI 촬영 사용"]');
-  const stylesField = document.getElementById('ai-styles-field');
-  const stylesInput = document.getElementById('ai-styles') as HTMLInputElement | null;
-  const anyAiChecked = !!document.querySelector('input[name="aiShooting"]:checked');
-  if (aiUse && !anyAiChecked && (new URLSearchParams(location.search).get('ai') === '1' || wished.length > 0)) {
+  const rkForm = document.querySelector<HTMLFormElement>('.rk form');
+  const aiUse = rkForm?.querySelector<HTMLInputElement>('input[name="ai"][value="AI 촬영 사용"]');
+  if (rkForm && aiUse && !rkForm.querySelector('input[name="ai"]:checked')
+      && (new URLSearchParams(location.search).get('ai') === '1' || wished.length > 0)) {
     aiUse.checked = true;
+    aiUse.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  if (stylesInput && !stylesInput.value && wished.length > 0) {
-    stylesInput.value = wished.map((w) => w.name).filter(Boolean).join(', ');
-  }
-  const syncStylesField = () => stylesField?.classList.toggle('hidden', !aiUse?.checked);
-  document.querySelectorAll('input[name="aiShooting"]').forEach((r) => r.addEventListener('change', syncStylesField));
-  syncStylesField();
+
+  (window as any).pkRentalSend = async (d: RentalInquiry) => {
+    const visitRoute = d.source;
+    const templateParams = {
+      // The shared template's To Email is {{to_email}}; /en sends the overseas inbox.
+      to_email: 'pickypic.photobooth@gmail.com',
+      event_name: d.eventName,
+      company_name: d.company,
+      contact_name: d.person,
+      contact_phone: d.phone,
+      contact_email: d.email,
+      install_location: d.place,
+      event_schedule: d.schedule,
+      removal_schedule: d.teardown,
+      booth_type: d.boothType.join(', '),
+      wrapping: d.wrap,
+      ai_shooting: d.ai,
+      // AI 촬영 rides in additional_message too, so it reaches the inbox before the EmailJS template gets its own {{ai_shooting}} slot.
+      additional_message: [
+        d.memo || '없음',
+        `AI 촬영: ${d.ai}`,
+        ...(d.ai === 'AI 촬영 사용' && aiStyles ? [`AI 스타일: ${aiStyles}`] : []),
+        `방문경로: ${visitRoute || '없음'}`,
+      ].join('\n'),
+      visit_route: visitRoute || '없음',
+    };
+
+    const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
+    try {
+      const emailjs = await import('@emailjs/browser');
+      await emailjs.default.send('service_lo0iveb', 'template_zyud66s', templateParams, 'DiKfjM0kSilVVTle_');
+    } catch (error) {
+      console.error('EmailJS Error:', error);
+      dataLayer.push({ event: 'form_error', form_id: 'rental_inquiry', error_type: 'emailjs' });
+      throw error;
+    }
+
+    // Conversion signal for GTM/GA4 — event metadata only, no form contents.
+    dataLayer.push({
+      event: 'generate_lead',
+      form_id: 'rental_inquiry',
+      lead_type: 'rental',
+      page_language: document.documentElement.lang || 'ko',
+    });
+
+    // Sanity에도 저장 (서버 API 경유, 토큰 노출 없음)
+    try {
+      await fetch('/api/sanity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submitInquiry',
+          data: {
+            inquiryType: '렌탈문의',
+            name: templateParams.contact_name,
+            phone: templateParams.contact_phone,
+            email: templateParams.contact_email,
+            company: templateParams.company_name,
+            eventName: templateParams.event_name,
+            eventDate: templateParams.event_schedule,
+            message: `설치장소: ${templateParams.install_location}\n부스타입: ${templateParams.booth_type}\nAI 촬영: ${templateParams.ai_shooting}\n래핑: ${templateParams.wrapping}\n철거: ${templateParams.removal_schedule}\n방문경로: ${templateParams.visit_route}\n추가메시지: ${templateParams.additional_message}`,
+            language: document.documentElement.lang || 'ko',
+          },
+        }),
+      });
+    } catch (sanityErr) {
+      console.error('Sanity save error:', sanityErr);
+      // The inquiry email already went out, so the visitor still sees success.
+      dataLayer.push({ event: 'form_error', form_id: 'rental_inquiry', error_type: 'sanity_save' });
+    }
+  };
 </script>
