@@ -27,7 +27,7 @@
 | 행사 일정 `event_schedule` | 적은 그대로 |
 | 철거 일정 `removal_schedule` | 적은 내용, 없으면 `미정` |
 | 행사명 `event_name`, AI 촬영 `ai_shooting`, 래핑 `wrapping` | /rental 선택지 문구, 없으면 `미정` |
-| 방문 경로 `visit_route` | /rental 선택지 문구. 기타는 /rental처럼 `기타: 적은 내용` |
+| 방문 경로 `visit_route` | /rental 선택지 문구("재이용" 포함). 기타는 /rental처럼 `기타: 적은 내용` |
 | 기타 문의 사항 `additional_message` | 할인코드, 기관 유형, 어반피키 색상, 설치 일정, 방문 경로(기타), 문의 내용 + /rental처럼 `AI 촬영:`, `방문경로:` 줄 |
 
 ## 4. Acceptance criteria
@@ -35,7 +35,7 @@
 - [ ] AC-2: 필수 항목이 비면 보내지 않고 빨간 안내가 뜬다.
 - [ ] AC-3: 보내면 EmailJS에 /rental과 같은 서비스·템플릿·변수 이름으로, `/api/sanity`에 `submitInquiry`(`inquiryType: 렌탈문의`)로 간다.
 - [ ] AC-4: 메일 전송이 실패하면 "문의를 보내지 못했어요" 안내가 뜨고 완료 화면으로 넘어가지 않는다.
-- [ ] AC-5: 성공하면 완료 화면이 뜨고 `newyear2027_inquiry` 이벤트가 dataLayer에 쌓인다.
+- [ ] AC-5: 성공하면 완료 화면이 뜨고 `generate_lead`(`form_id: rental_inquiry`, `lead_type: rental`, `inquiry_type: newyear2027`)가 dataLayer에 한 번만 쌓인다. `form_id`가 /rental과 같아 GTM은 바꾸지 않는다. 메일 실패는 `form_error`(`emailjs`), 문의함 저장 실패는 `form_error`(`sanity_save`)로 남고, 이때 `form_id`는 `newyear2027_inquiry`다.
 - [ ] AC-6: 떠 있는 "렌탈문의" 버튼은 이 페이지에서만 숨고, 카카오톡 상담은 보인다.
 - [ ] AC-7: "기기 상세 스펙 보기", "실제 행사 사진 보기"는 새 탭, "해당 없어요"는 /rental로 간다.
 - [ ] AC-8: 배포 후 실제 테스트 문의 1건으로 메일과 관리자 문의함을 확인한다.

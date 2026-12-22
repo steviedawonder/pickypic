@@ -167,6 +167,7 @@ a.pk-chip:focus-visible,.pk-chip:has(input:focus-visible),.pk-card:has(input:foc
 <label class="pk-chip"><input class="pk-in" type="radio" name="source" value="인스타그램">인스타그램</label>
 <label class="pk-chip"><input class="pk-in" type="radio" name="source" value="지인 소개">지인 소개</label>
 <label class="pk-chip"><input class="pk-in" type="radio" name="source" value="유사 서비스 경험 (타업체 이용)">유사 서비스 경험 (타업체 이용)</label>
+<label class="pk-chip"><input class="pk-in" type="radio" name="source" value="재이용">재이용</label>
 <label class="pk-chip"><input class="pk-in" type="radio" name="source" value="기타">기타</label>
 </div>
 <div data-if="other" hidden><div style="margin-top:16px"><label for="pk-other" style="display:block;margin-bottom:8px;font-weight:500">어떤 경로로 오셨나요? <span style="font-weight:400;color:#6B5F59">(선택)</span></label><input class="pk-field" id="pk-other" name="sourceOther" type="text" placeholder="예) 예전에 이용해 봤어요, 블로그 후기"></div></div>
@@ -235,9 +236,7 @@ function toRental(f) {
     ai: AI[v('ai')] || '미정',
     wrap: WRAP[v('wrap')] || '미정',
     // /rental은 기타를 "기타: 적은 내용"으로 보낸다
-    source: v('source') === '기타'
-      ? (v('sourceOther') ? '기타: ' + v('sourceOther') : '기타')
-      : SOURCE[v('source')] || v('source'),
+    source: v('source') === '기타' ? '기타: ' + v('sourceOther') : SOURCE[v('source')] || v('source'),
     memo: [
       '[할인코드: NEWYEAR30] 신년 교육기관·공공기관 30% 할인',
       '기관 유형: ' + v('org'),
@@ -305,7 +304,6 @@ btn.addEventListener('click', async () => {
     put('region', f.get('region')); put('date', f.get('date'));
     show('open', false); show('done', true);
     window.scrollTo(0, 0);
-    (window.dataLayer = window.dataLayer || []).push({ event: 'newyear2027_inquiry' });
   } catch (err) {
     console.error('신년 할인 문의 전송 실패:', err.message);
     show('sendErr', true);
@@ -317,6 +315,7 @@ btn.addEventListener('click', async () => {
   // /rental(src/pages/rental.astro)의 전송 부분과 같은 곳, 같은 항목으로 보낸다.
   // 1) EmailJS 렌탈 템플릿으로 메일  2) /api/sanity submitInquiry로 관리자 문의함 저장
   // 메일이 실패하면 예외를 던져 화면에 실패 안내가 나오고, 저장 실패는 /rental처럼 성공으로 둔다.
+  // generate_lead는 지금 GTM 트리거에 그대로 걸리게 /rental과 같은 form_id로 보내고, inquiry_type으로 구분한다.
   type NewyearInquiry = {
     boothType: string[]; eventName: string; company: string; person: string; phone: string;
     email: string; place: string; schedule: string; teardown: string; ai: string; wrap: string;
@@ -337,12 +336,28 @@ btn.addEventListener('click', async () => {
       booth_type: d.boothType.join(', '),
       wrapping: d.wrap,
       ai_shooting: d.ai,
-      additional_message: [d.memo, `AI 촬영: ${d.ai}`, `방문경로: ${d.source}`].join('\n'),
-      visit_route: d.source,
+      additional_message: [d.memo || '없음', `AI 촬영: ${d.ai}`, `방문경로: ${d.source || '없음'}`].join('\n'),
+      visit_route: d.source || '없음',
     };
 
-    const emailjs = await import('@emailjs/browser');
-    await emailjs.default.send('service_lo0iveb', 'template_zyud66s', templateParams, 'DiKfjM0kSilVVTle_');
+    const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
+    try {
+      const emailjs = await import('@emailjs/browser');
+      await emailjs.default.send('service_lo0iveb', 'template_zyud66s', templateParams, 'DiKfjM0kSilVVTle_');
+    } catch (error) {
+      console.error('EmailJS Error:', error);
+      dataLayer.push({ event: 'form_error', form_id: 'newyear2027_inquiry', error_type: 'emailjs' });
+      throw error;
+    }
+
+    // GTM/GA4 전환 신호. 메일이 나간 뒤 한 번만 보내고, 입력한 내용은 넣지 않는다.
+    dataLayer.push({
+      event: 'generate_lead',
+      form_id: 'rental_inquiry',
+      lead_type: 'rental',
+      inquiry_type: 'newyear2027',
+      page_language: document.documentElement.lang || 'ko',
+    });
 
     try {
       await fetch('/api/sanity', {
@@ -359,13 +374,13 @@ btn.addEventListener('click', async () => {
             eventName: templateParams.event_name,
             eventDate: templateParams.event_schedule,
             message: `설치장소: ${templateParams.install_location}\n부스타입: ${templateParams.booth_type}\nAI 촬영: ${templateParams.ai_shooting}\n래핑: ${templateParams.wrapping}\n철거: ${templateParams.removal_schedule}\n방문경로: ${templateParams.visit_route}\n추가메시지: ${templateParams.additional_message}`,
-            language: 'ko',
+            language: document.documentElement.lang || 'ko',
           },
         }),
       });
     } catch (sanityErr) {
       console.error('Sanity save error:', sanityErr);
-      const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
+      // The inquiry email already went out, so the visitor still sees success.
       dataLayer.push({ event: 'form_error', form_id: 'newyear2027_inquiry', error_type: 'sanity_save' });
     }
   };
