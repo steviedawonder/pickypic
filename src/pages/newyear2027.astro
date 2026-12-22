@@ -5,6 +5,7 @@
 // specs/newyear2027-discount.md 참고.
 export const prerender = true;
 
+import '@fontsource/gloock/400.css'; // WELCOME 2027, NEWYEAR30
 import BaseLayout from '@layouts/BaseLayout.astro';
 import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
 ---
@@ -13,7 +14,6 @@ import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
   title="교육기관·공공기관 포토부스 렌탈 30% 할인 | 피키픽 PICKYPIC"
   description="학교, 유치원, 어린이집, 대학교, 공공기관이라면 모던피키와 어반피키 렌탈 비용 30% 할인. 2027년 1~3월 행사에 적용됩니다."
 >
-<link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
 {/* 상단 메뉴가 fixed라 다른 페이지처럼 경로 표시가 그 높이만큼 본문을 내려 준다 */}
 <BreadcrumbSchema items={[
   { name: '홈', href: '/' },
@@ -22,7 +22,7 @@ import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
 <style is:inline>
 .pk a{color:#8E0F18}.pk a:hover{color:#5E070E}
 .pk *{box-sizing:border-box}
-.pk-field{width:100%;min-height:54px;padding:14px 16px;border:1px solid #D9D3CB;border-radius:12px;background:#fff;color:#241B19;font:400 16px/1.5 'Noto Sans KR',sans-serif}
+.pk-field{width:100%;min-height:54px;padding:14px 16px;border:1px solid #D9D3CB;border-radius:12px;background:#fff;color:#241B19;font:400 16px/1.5 'Noto Sans KR Variable','Noto Sans KR',sans-serif}
 .pk-field::placeholder{color:#857B74}
 .pk-field:hover{border-color:#A99F96}
 .pk-field:focus{outline:3px solid rgba(163,22,28,.2);border-color:#A3161C}
@@ -52,7 +52,7 @@ a.pk-chip:focus-visible,.pk-chip:has(input:focus-visible),.pk-card:has(input:foc
 /* 이 페이지에서는 할인 없는 일반 문의(/rental)로 가는 떠 있는 "렌탈문의" 버튼을 숨긴다. 카카오톡 상담은 둔다. */
 #floating-btns a[href="/rental"]{display:none}
 </style>
-<div class="pk" style="min-height:100%;background:#fff;color:#241B19;font-family:'Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all">
+<div class="pk" style="min-height:100%;background:#fff;color:#241B19;font-family:'Noto Sans KR Variable','Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all">
 <div style="position:relative;overflow:hidden;background:#FBF3E6;text-align:center;padding:44px 24px 56px">
 <div aria-hidden="true" style="position:absolute;left:50%;top:160px;width:clamp(760px,150vw,2000px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:linear-gradient(180deg,#9C1019,#BF262B 30%)"></div>
 <div style="position:relative">
@@ -178,7 +178,7 @@ a.pk-chip:focus-visible,.pk-chip:has(input:focus-visible),.pk-card:has(input:foc
 <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer"><input type="checkbox" name="agree" style="flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#8E0F18"><span><strong>개인정보 수집·이용에 동의해요</strong> <span style="color:#B3261E">필수</span><span style="display:block;margin-top:4px;font-size:15px;color:#5C514C">상담을 위해 성함, 연락처, 이메일, 기관명을 받고 최대 1년 동안 보관해요. 동의하지 않으시면 문의를 접수할 수 없어요.</span></span></label>
 <div data-if="err.agree" hidden><p role="alert" style="margin:10px 0 0;color:#B3261E;font-weight:500">동의하셔야 문의를 보낼 수 있어요.</p></div>
 </div>
-<button class="pk-btn" type="button" style="width:100%;min-height:62px;border:0;border-radius:31px;font:700 19px/1.4 'Noto Sans KR',sans-serif;cursor:pointer">30% 할인 견적 문의하기</button>
+<button class="pk-btn" type="button" style="width:100%;min-height:62px;border:0;border-radius:31px;font:700 19px/1.4 'Noto Sans KR Variable','Noto Sans KR',sans-serif;cursor:pointer">30% 할인 견적 문의하기</button>
 <div data-if="hasErr" hidden><p role="alert" style="margin:0;text-align:center;color:#B3261E;font-weight:500">빨간 글씨로 표시된 항목을 확인해 주세요.</p></div>
 <div data-if="sendErr" hidden><p role="alert" style="margin:0;text-align:center;color:#B3261E;font-weight:500">문의를 보내지 못했어요. 잠시 뒤 다시 누르시거나 전화로 알려 주세요.</p></div>
 <p style="margin:0;text-align:center;color:#6B5F59">&nbsp;[ 빠른 문의 ]&nbsp;<a href="tel:02-338-9181">02-338-9181</a></p>

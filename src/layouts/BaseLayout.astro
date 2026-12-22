@@ -428,8 +428,9 @@ const graph: Node[] = [
 
         Contact clicks go to the dataLayer so GTM can count phone / Kakao /
         email / SmartStore leads, which no tag measured before. Clicks on links
-        to /rental go as cta_click, and the first input in the rental form as
-        form_start, so the funnel CTA → form → generate_lead can be read in GA4.
+        to /rental go as cta_click, and the first input in the rental form (.rk)
+        or the new-year discount form (.pk) as form_start, so the funnel
+        CTA → form → generate_lead can be read in GA4.
         Event metadata only, never what was typed. */}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
@@ -459,7 +460,7 @@ const graph: Node[] = [
       var formStarted = false;
       document.addEventListener('input', function (e) {
         // isTrusted: /rental?ai=1 pre-selects an answer by dispatching its own input event.
-        if (formStarted || !e.isTrusted || !(e.target instanceof Element) || !e.target.closest('.rk form')) return;
+        if (formStarted || !e.isTrusted || !(e.target instanceof Element) || !e.target.closest('.rk form, .pk form')) return;
         formStarted = true;
         window.dataLayer.push({ event: 'form_start', form_id: 'rental_inquiry' });
       });
