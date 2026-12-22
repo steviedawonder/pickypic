@@ -11,9 +11,10 @@
 - 다른 페이지와 같은 `BaseLayout`(상단 메뉴, 푸터) 안에 넣는다.
 - 문의는 /rental과 같은 곳(EmailJS 렌탈 템플릿 `template_zyud66s` → `pickypic.photobooth@gmail.com`, `/api/sanity` `submitInquiry` → 관리자 문의함 `렌탈문의`)으로, 같은 항목에 맞춰 보낸다.
 - 이 페이지에서만 떠 있는 "렌탈문의" 버튼을 숨긴다(할인 없는 /rental로 가기 때문). 카카오톡 상담은 둔다.
+- /rental의 신년 배너는 2026-12-31 18:00부터 2027-03-28 00:00 전까지(한국 시간)만 보인다.
 
 **Out of scope**
-- /rental, 공용 컴포넌트, EmailJS 템플릿 수정.
+- /rental의 다른 부분, 공용 컴포넌트, EmailJS 템플릿 수정.
 - 홈 팝업 링크 변경(관리자 화면에서 따로 한다).
 - 행사 기간이 지난 뒤 페이지 내리기.
 - EN/JP 번역(한국어 전용 페이지).
@@ -38,4 +39,5 @@
 - [ ] AC-5: 성공하면 완료 화면이 뜨고 `generate_lead`(`form_id: rental_inquiry`, `lead_type: rental`, `inquiry_type: newyear2027`)가 dataLayer에 한 번만 쌓인다. `form_id`가 /rental과 같아 GTM은 바꾸지 않는다. 메일 실패는 `form_error`(`emailjs`), 문의함 저장 실패는 `form_error`(`sanity_save`)로 남고, 이때 `form_id`는 `newyear2027_inquiry`다.
 - [ ] AC-6: 떠 있는 "렌탈문의" 버튼은 이 페이지에서만 숨고, 카카오톡 상담은 보인다.
 - [ ] AC-7: "기기 상세 스펙 보기", "실제 행사 사진 보기"는 새 탭, "해당 없어요"는 /rental로 간다.
+- [x] AC-9: /rental 신년 배너가 2027-03-27 23:59:59에는 보이고 2027-03-28 00:00:00부터는 안 보인다(가짜 시간으로 확인).
 - [ ] AC-8: 배포 후 실제 테스트 문의 1건으로 메일과 관리자 문의함을 확인한다.
