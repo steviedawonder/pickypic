@@ -1,6 +1,6 @@
 # 전환 이벤트 트래킹 바로잡기
 
-> Status: 🔵 implemented — 사이트 코드 (2026-12-16, 배포 전) · GTM·관리자 작업 대기 · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 5-1
+> Status: 🔵 implemented — 사이트 코드 (2026-12-16, 2026-12-22 운영 배포) · GTM·관리자 작업 대기 · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 5-1
 
 ## 1. Problem
 사이트는 문의가 실제로 접수됐을 때만 `generate_lead`를 보낸다(`form_id`: `rental_inquiry`, `collaboration_inquiry`, `overseas_quote`, 그리고 `lead_type`, `page_language`). 연락 클릭은 `contact_click`으로 보낸다(`BaseLayout.astro:466-484`). 그런데 GTM 컨테이너(버전 47)에는 이 이벤트를 받는 트리거가 없다.
@@ -41,7 +41,7 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
 - **사장님**: 전송이 실패한 문의는 `form_error`로 보이고 전환에는 잡히지 않는다.
 
 ## 4. Acceptance criteria
-- [ ] AC-1: GTM 미리보기에서 홈·`/rental` 페이지뷰 때 Meta `Lead`가 발생하지 않는다. *(GTM 작업 후)*
+- [x] AC-1: GTM 미리보기에서 홈·`/rental` 페이지뷰 때 Meta `Lead`가 발생하지 않는다. *(GTM 작업 후)*
 - [ ] AC-2: `/rental` 폼을 테스트 데이터로 제출하면 `generate_lead`(form_id=`rental_inquiry`)가 한 번 발생한다. 이때 GA4 이벤트, Meta Lead, 네이버 전환이 각각 한 번씩 발생한다. *(GTM 작업 후)*
 - [ ] AC-3: 전송 실패를 흉내 내면(네트워크 차단) `form_error`만 발생하고 전환 태그는 발생하지 않는다.
 - [ ] AC-4: `/collaboration`, `/en` 폼도 각자의 `form_id`로 AC-2와 같이 동작한다. *(GTM 작업 후)*
@@ -174,3 +174,9 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
   - Aside가 에이전트 탭에서 analytics.google.com을 계속 막는다(허용 목록에 넣은 뒤에도 그랬다). 그래서 GA4 두 항목은 사장님이 직접 적용한다(2026-12-16).
   - GA4 계정 "피키글로벌"에 photobooth picky pic 계정이 원래 뷰어 권한만 있어서 액세스를 요청했다(관리자 역할 권장). 승인은 받았다(2026-12-16). 맞춤 측정기준 `form_id`와 주요 이벤트 `generate_lead`는 사장님이 GA4 화면에서 직접 적용한다.
   - **적용 결과 (2026-12-16)**: 맞춤 측정기준 `form_id`(범위 이벤트, 매개변수 `form_id`)를 만들었다. 이 GA4 속성이 사이트가 쓰는 속성임도 확인했다. `rental_inquiry_submit`이 "피키픽홈페이지" 스트림에서 활성으로 표시되기 때문이다. `generate_lead`는 아직 이벤트 목록(최근 활동)에 반영되지 않았다(테스트 문의가 16:30쯤 들어감). 그래서 **다음 날 이벤트 → 최근 활동에서 별표로 주요 이벤트를 지정한다.** "이벤트 만들기"로 만들면 page_view에 묶인 가짜 이벤트가 생기니 쓰지 않는다.
+
+**운영 배포 확인 (2026-12-22, PR #47·#51)** — 전송 요청을 막고 운영 사이트에서 확인했다. 실제 접수는 하지 않았다.
+- 9개 페이지에서 GTM은 `GTM-PC5GCGQD` 하나만 로드된다. 페이지뷰 때 Meta는 픽셀 2개의 `PageView`만 나가고 `Lead`는 없다(AC-1).
+- 새 렌탈 폼: 첫 입력 때 `form_start` 1번, 접수 성공 때 `generate_lead` 1번, 메일 실패 때 `form_error`만 나간다. `/rental?ai=1`의 자동 선택은 `form_start`로 세지 않는다.
+- 새 폼은 접수 성공 때 `inquiry_submit_success`도 보낸다. GTM은 `generate_lead`로 전환을 세므로 이 신호를 전환 트리거로 추가하면 두 번 잡힌다.
+- AC-6: 미달. 홈 HTML에 픽셀 `1971393370916797`의 `init`이 2곳 있다. 사이트 코드의 지연 로드 1곳과, 관리자 Head Meta Tags 칸에 남아 있는 `<!-- Meta Pixel Code -->` 블록 1곳이다. 이 블록은 페이지를 여는 즉시 픽셀을 부르므로 지연 로드 효과도 줄인다. 사장님이 관리자에서 지우면 해결된다(2장 3번).
