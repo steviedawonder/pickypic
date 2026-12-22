@@ -5,7 +5,9 @@ export const sanityClient = createClient({
   dataset: 'production',
   apiVersion: '2024-01-01',
   token: import.meta.env.SANITY_READ_TOKEN || import.meta.env.SANITY_API_TOKEN,
-  useCdn: true,
+  // 빌드는 관리자 저장 직후에 돈다. CDN은 그때 저장 전 값을 줄 수 있고, 그 값이 다음 빌드까지 페이지에 남는다.
+  // VERCEL_REGION은 배포된 서버에만 있으므로, 요청마다 그리는 페이지만 CDN을 쓴다.
+  useCdn: Boolean(process.env.VERCEL_REGION),
 });
 
 // GROQ Queries
