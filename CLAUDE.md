@@ -31,7 +31,7 @@ Vercel 빌드에서 플레이스홀더 주입 문제 발생. 공개 키는 **반
 | `template_zyud66s` / `template_1tlcr18` | EmailJS 렌탈/협업 템플릿 |
 | `DiKfjM0kSilVVTle_` | EmailJS 공개 키 |
 | `7b9lcco4` / `production` | Sanity 프로젝트 ID / 데이터셋 |
-| `GTM-KDRFNN4H` | GTM 컨테이너 ID (폴백) |
+| `GTM-PC5GCGQD` | GTM 컨테이너 ID (폴백). photobooth picky pic 계정 소유. 예전 `GTM-KDRFNN4H`는 접근 불가라 2026-12-16 이전 |
 
 ---
 

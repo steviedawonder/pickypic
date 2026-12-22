@@ -10,7 +10,7 @@ import { sanityImg, sanitySrcset, sanityDims } from '../../utils/sanityImage';
 const client = createClient({
   projectId: '7b9lcco4',
   dataset: 'production',
-  useCdn: true,
+  useCdn: false, // 빌드 때만 읽는다. 이유는 src/sanity/client.ts
   apiVersion: '2024-01-01',
   token: import.meta.env.SANITY_READ_TOKEN || import.meta.env.SANITY_API_TOKEN,
 });

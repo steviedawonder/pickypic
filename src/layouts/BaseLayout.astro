@@ -1,4 +1,9 @@
 ---
+// Self-hosted variable fonts (Noto Sans KR, Montserrat; SIL OFL). They used to
+// come from fonts.googleapis.com, a render-blocking cross-origin stylesheet.
+// Family names gain a " Variable" suffix; global.css lists them first.
+import '@fontsource-variable/noto-sans-kr/wght.css';
+import '@fontsource-variable/montserrat/wght.css';
 import '../styles/global.css';
 import Navbar from '@components/common/Navbar.astro';
 import Footer from '@components/common/Footer.astro';
@@ -145,7 +150,7 @@ const graph: Node[] = [
     )}
 
     <!-- Google Tag Manager -->
-    <script is:inline define:vars={{ gtmId: siteSettings?.gtmContainerId || 'GTM-KDRFNN4H' }}>
+    <script is:inline define:vars={{ gtmId: siteSettings?.gtmContainerId || 'GTM-PC5GCGQD' }}>
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -166,16 +171,55 @@ const graph: Node[] = [
       </script>
     )}
 
+    {/* Ad pixels load their libraries late: after the page has loaded and gone
+        idle, or on the first interaction, whichever comes first. They were
+        ~300 KiB and ~450 ms of main-thread work competing with the first paint.
+        Calls made before that (init, PageView) wait in the usual queue. */}
+    {(siteSettings?.metaPixelId || siteSettings?.kakaoPixelId || siteSettings?.naverAnalyticsId) && (
+      <script is:inline>
+        window.__afterIdle = function (fn) {
+          var done = false;
+          var events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+          function run() {
+            if (done) return;
+            done = true;
+            events.forEach(function (e) { removeEventListener(e, run, true); });
+            fn();
+          }
+          events.forEach(function (e) { addEventListener(e, run, { capture: true, passive: true }); });
+          function idle() {
+            if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 3000 });
+            else setTimeout(run, 1000);
+          }
+          if (document.readyState === 'complete') idle();
+          else addEventListener('load', idle);
+        };
+        window.__loadScript = function (src, onload) {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = src;
+          if (onload) s.onload = onload;
+          document.head.appendChild(s);
+        };
+      </script>
+    )}
+
     <!-- Meta (Facebook) Pixel -->
+    {/* The standard snippet minus its script tag: the fbq queue exists at once,
+        fbevents.js arrives via __afterIdle. If GTM's own pixel tag already
+        injected fbevents.js, it is not added a second time. */}
     {siteSettings?.metaPixelId && (
       <script is:inline define:vars={{ metaId: siteSettings.metaPixelId }}>
-        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
         n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
         fbq('init', metaId);
         fbq('track', 'PageView');
+        window.__afterIdle(function () {
+          if (!document.querySelector('script[src*="connect.facebook.net/"][src*="/fbevents.js"]')) {
+            window.__loadScript('https://connect.facebook.net/en_US/fbevents.js');
+          }
+        });
       </script>
     )}
 
@@ -238,14 +282,6 @@ const graph: Node[] = [
     <!-- Font Preload: Bebas Neue (local, Latin subset — every Bebas use is Latin) -->
     <link rel="preload" href="/fonts/bebas-neue-latin-v1.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Google Fonts: Noto Sans KR & Montserrat -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..700&family=Noto+Sans+KR:wght@400..700&display=swap"
-      rel="stylesheet"
-    />
-
     {/* Structured data: company, site and page as one @graph (built in the
         frontmatter from src/data/structuredData.ts). */}
     <script type="application/ld+json" set:html={jsonLd(graph)} />
@@ -274,7 +310,7 @@ const graph: Node[] = [
   <body class="bg-white text-primary antialiased">
     <!-- Google Tag Manager (noscript) -->
     <noscript>
-      <iframe src={`https://www.googletagmanager.com/ns.html?id=${siteSettings?.gtmContainerId || 'GTM-KDRFNN4H'}`}
+      <iframe src={`https://www.googletagmanager.com/ns.html?id=${siteSettings?.gtmContainerId || 'GTM-PC5GCGQD'}`}
         height="0" width="0" style="display:none;visibility:hidden"></iframe>
     </noscript>
 
@@ -309,147 +345,75 @@ const graph: Node[] = [
       import '../i18n/i18n';
     </script>
 
-    <!-- GSAP ScrollTrigger -->
+    <!-- Scroll reveal (gs-* classes) -->
     <script>
-      import { gsap } from 'gsap';
-      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      // Replaces GSAP + ScrollTrigger (~45 KB gzip on every page) with the
+      // browser's own IntersectionObserver and CSS transitions. Distances,
+      // durations and curves match the old tweens; like before, each element
+      // reveals once, when its top reaches 85% of the viewport.
+      const OUT_CUBIC = 'cubic-bezier(0.215, 0.61, 0.355, 1)'; // GSAP power3.out
+      const OUT_QUAD = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'; // GSAP power2.out
 
-      gsap.registerPlugin(ScrollTrigger);
+      type Motion = { from: () => string; duration: number; ease: string };
+      const MOTIONS: Record<string, Motion> = {
+        '.gs-fade-up': { from: () => 'translateY(60px)', duration: 1, ease: OUT_CUBIC },
+        '.gs-fade-in': { from: () => '', duration: 1.2, ease: OUT_QUAD },
+        '.gs-slide-left': { from: () => `translateX(${window.innerWidth >= 768 ? -80 : -40}px)`, duration: 1, ease: OUT_CUBIC },
+        '.gs-slide-right': { from: () => 'translateX(80px)', duration: 1, ease: OUT_CUBIC },
+        '.gs-scale-in': { from: () => 'scale(0.9)', duration: 1.2, ease: OUT_QUAD },
+      };
+      const STAGGER: Motion = { from: () => 'translateY(40px)', duration: 0.8, ease: OUT_CUBIC };
+
+      function hide(el: HTMLElement, transform: string) {
+        el.style.opacity = '0';
+        if (transform) el.style.transform = transform;
+      }
+
+      // The inline transition is dropped once it has run, so the element's own
+      // hover transitions apply again afterwards.
+      function show(el: HTMLElement, { duration, ease }: Motion, delay = 0) {
+        el.style.transition = `opacity ${duration}s ${ease} ${delay}s, transform ${duration}s ${ease} ${delay}s`;
+        el.style.opacity = '';
+        el.style.transform = '';
+        setTimeout(() => { el.style.transition = ''; }, (duration + delay) * 1000 + 50);
+      }
 
       function initAnimations() {
-        // Only what starts below the fold is animated. A fromTo() on a visible
-        // heading or hero image set it to opacity 0 until this bundle ran, so
-        // the first thing on screen appeared late and LCP was timed from the
-        // end of the tween. Rects are all read up front, before any tween
-        // writes styles, so this costs one layout instead of one per element.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Only what starts below the fold is animated. Hiding a visible heading
+        // or hero image until this script ran made the first thing on screen
+        // appear late and delayed LCP. Rects are all read before any style is
+        // written, so this costs one layout instead of one per element.
         const vh = window.innerHeight;
         const belowFold = (selector: string) =>
-          gsap.utils.toArray<HTMLElement>(selector).filter((el) => el.getBoundingClientRect().top >= vh);
-        const [fadeUp, fadeIn, slideLeft, slideRight, scaleIn, staggered] = [
-          '.gs-fade-up', '.gs-fade-in', '.gs-slide-left', '.gs-slide-right', '.gs-scale-in', '.gs-stagger',
-        ].map(belowFold);
+          Array.from(document.querySelectorAll<HTMLElement>(selector)).filter((el) => el.getBoundingClientRect().top >= vh);
+        const groups = Object.entries(MOTIONS).map(([selector, motion]) => [belowFold(selector), motion] as const);
+        const staggered = belowFold('.gs-stagger');
 
-        // Fade up
-        fadeUp.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, y: 60 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
+        const reveals = new Map<Element, () => void>();
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            io.unobserve(entry.target);
+            reveals.get(entry.target)?.();
+            reveals.delete(entry.target);
+          }
+        }, { rootMargin: '0px 0px -15% 0px' });
 
-        // Fade in
-        fadeIn.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0 },
-            {
-              opacity: 1,
-              duration: 1.2,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Slide left
-        slideLeft.forEach((el) => {
-          const element = el as HTMLElement;
-          const xOffset = window.innerWidth >= 768 ? -80 : -40;
-          gsap.fromTo(
-            element,
-            { opacity: 0, x: xOffset },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Slide right
-        slideRight.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, x: 80 },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Scale in
-        scaleIn.forEach((el) => {
-          const element = el as HTMLElement;
-          gsap.fromTo(
-            element,
-            { opacity: 0, scale: 0.9 },
-            {
-              opacity: 1,
-              scale: 1,
-              duration: 1.2,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
-
-        // Stagger children
-        staggered.forEach((el) => {
-          const element = el as HTMLElement;
-          const children = element.children;
-          gsap.fromTo(
-            children,
-            { opacity: 0, y: 40 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: 'power3.out',
-              stagger: 0.1,
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        });
+        for (const [elements, motion] of groups) {
+          for (const el of elements) {
+            hide(el, motion.from());
+            reveals.set(el, () => show(el, motion));
+            io.observe(el);
+          }
+        }
+        for (const el of staggered) {
+          const children = Array.from(el.children) as HTMLElement[];
+          children.forEach((child) => hide(child, STAGGER.from()));
+          reveals.set(el, () => children.forEach((child, i) => show(child, STAGGER, i * 0.1)));
+          io.observe(el);
+        }
       }
 
       document.addEventListener('DOMContentLoaded', initAnimations);
@@ -463,52 +427,71 @@ const graph: Node[] = [
         in GTM instead.
 
         Contact clicks go to the dataLayer so GTM can count phone / Kakao /
-        email / SmartStore leads, which no tag measured before. */}
+        email / SmartStore leads, which no tag measured before. Clicks on links
+        to /rental go as cta_click, and the first input in the rental form as
+        form_start, so the funnel CTA → form → generate_lead can be read in GA4.
+        Event metadata only, never what was typed. */}
     <script is:inline>
+      window.dataLayer = window.dataLayer || [];
       document.addEventListener('click', function (e) {
         var a = e.target instanceof Element ? e.target.closest('a[href]') : null;
         if (!a) return;
         var href = a.getAttribute('href') || '';
+        var where = a.closest('#floating-btns') ? 'floating'
+          : a.classList.contains('hero-btn') ? 'hero'
+          : a.closest('header') ? 'header'
+          : a.closest('footer') ? 'footer'
+          : 'content';
         var method = href.indexOf('tel:') === 0 ? 'phone'
           : href.indexOf('mailto:') === 0 ? 'email'
           : href.indexOf('pf.kakao.com') !== -1 ? 'kakao_channel'
           : href.indexOf('smartstore.naver.com') !== -1 ? 'smartstore'
           : null;
-        if (!method) return;
-        var where = a.closest('#floating-btns') ? 'floating'
-          : a.closest('header') ? 'header'
-          : a.closest('footer') ? 'footer'
-          : 'content';
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: 'contact_click', contact_method: method, link_location: where });
+        if (method) {
+          window.dataLayer.push({ event: 'contact_click', contact_method: method, link_location: where });
+          return;
+        }
+        var url = new URL(a.href, location.href);
+        if (url.origin === location.origin && url.pathname === '/rental') {
+          window.dataLayer.push({ event: 'cta_click', link_location: where });
+        }
+      });
+      var formStarted = false;
+      document.addEventListener('input', function (e) {
+        // isTrusted: /rental?ai=1 pre-selects an answer by dispatching its own input event.
+        if (formStarted || !e.isTrusted || !(e.target instanceof Element) || !e.target.closest('.rk form')) return;
+        formStarted = true;
+        window.dataLayer.push({ event: 'form_start', form_id: 'rental_inquiry' });
       });
     </script>
 
     {/* Kakao Pixel, when an ID is set in admin. kp.js installs itself only if
         window.kakaoPixel doesn't exist yet and has no queue, so the usual
         async stub kept the real library out; it's loaded plainly, then called
-        (Kakao's documented form). Kept at the end of <body> so it doesn't
-        block rendering. */}
-    {siteSettings?.kakaoPixelId && (
-      <script is:inline src="https://t1.daumcdn.net/kas/static/kp.js"></script>
-    )}
+        (Kakao's documented form) — late, via __afterIdle. */}
     {siteSettings?.kakaoPixelId && (
       <script is:inline define:vars={{ kakaoId: siteSettings.kakaoPixelId }}>
-        if (window.kakaoPixel) { window.kakaoPixel(kakaoId).pageView(); }
+        window.__afterIdle(function () {
+          window.__loadScript('https://t1.daumcdn.net/kas/static/kp.js', function () {
+            if (window.kakaoPixel) { window.kakaoPixel(kakaoId).pageView(); }
+          });
+        });
       </script>
     )}
 
     {/* Naver Analytics, when an ID is set in admin. Naver's loader must have run
         before wcs_do(), and wcs_add has to be a real global — the old async
-        version in <head> did neither, so a filled-in ID sent nothing. */}
-    {siteSettings?.naverAnalyticsId && (
-      <script is:inline src="https://wcs.naver.net/wcslog.js"></script>
-    )}
+        version in <head> did neither, so a filled-in ID sent nothing. Loaded
+        late, via __afterIdle. */}
     {siteSettings?.naverAnalyticsId && (
       <script is:inline define:vars={{ naverId: siteSettings.naverAnalyticsId }}>
         window.wcs_add = window.wcs_add || {};
         window.wcs_add['wa'] = naverId;
-        if (window.wcs) { window.wcs_do(); }
+        window.__afterIdle(function () {
+          window.__loadScript('https://wcs.naver.net/wcslog.js', function () {
+            if (window.wcs) { window.wcs_do(); }
+          });
+        });
       </script>
     )}
 

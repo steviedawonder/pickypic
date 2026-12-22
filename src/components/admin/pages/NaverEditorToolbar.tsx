@@ -26,7 +26,7 @@ const FONT_OPTIONS: { label: string; value: string }[] = [
   { label: '나눔명조', value: '"Nanum Myeongjo", serif' },
   { label: '나눔스퀘어', value: '"NanumSquare", sans-serif' },
   { label: '고딕 A1', value: '"Gothic A1", sans-serif' },
-  { label: '노토 산스', value: '"Noto Sans KR", sans-serif' },
+  { label: '노토 산스', value: '"Noto Sans KR Variable", "Noto Sans KR", sans-serif' },
   { label: '노토 세리프', value: '"Noto Serif KR", serif' },
   { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
   { label: 'Georgia', value: 'Georgia, serif' },
