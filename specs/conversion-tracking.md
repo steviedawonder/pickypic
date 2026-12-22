@@ -46,7 +46,7 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
 - [ ] AC-3: 전송 실패를 흉내 내면(네트워크 차단) `form_error`만 발생하고 전환 태그는 발생하지 않는다.
 - [ ] AC-4: `/collaboration`, `/en` 폼도 각자의 `form_id`로 AC-2와 같이 동작한다. *(GTM 작업 후)*
 - [ ] AC-5: 전화·카카오·이메일·스마트스토어 링크 클릭이 GA4에 `contact_click`으로 `contact_method`·`link_location`과 함께 들어온다. *(GTM 작업 후)*
-- [ ] AC-6: 홈 HTML에서 `fbq('init', '1971393370916797')`가 1번만 나온다. *(Head Meta Tags 정리 후)*
+- [x] AC-6: 홈 HTML에서 `fbq('init', '1971393370916797')`가 1번만 나온다. *(Head Meta Tags 정리 후)*
 - [x] AC-7: `form_start`는 렌탈 폼에서 페이지당 최대 1번 발생한다.
 - [x] AC-8: `cta_click`은 `/rental`로 가는 링크에서만 발생하고 이동을 막지 않는다. 히어로 버튼은 `link_location: 'hero'`다.
 - [ ] AC-9: 배포 1주 뒤 GA4 `generate_lead` 수와 관리자 문의 수의 차이가 ±10% 이내다.
@@ -179,4 +179,4 @@ Meta 픽셀 `1971393370916797`은 관리자 Meta Pixel ID 칸(`BaseLayout.astro`
 - 9개 페이지에서 GTM은 `GTM-PC5GCGQD` 하나만 로드된다. 페이지뷰 때 Meta는 픽셀 2개의 `PageView`만 나가고 `Lead`는 없다(AC-1).
 - 새 렌탈 폼: 첫 입력 때 `form_start` 1번, 접수 성공 때 `generate_lead` 1번, 메일 실패 때 `form_error`만 나간다. `/rental?ai=1`의 자동 선택은 `form_start`로 세지 않는다.
 - 새 폼은 접수 성공 때 `inquiry_submit_success`도 보낸다. GTM은 `generate_lead`로 전환을 세므로 이 신호를 전환 트리거로 추가하면 두 번 잡힌다.
-- AC-6: 미달. 홈 HTML에 픽셀 `1971393370916797`의 `init`이 2곳 있다. 사이트 코드의 지연 로드 1곳과, 관리자 Head Meta Tags 칸에 남아 있는 `<!-- Meta Pixel Code -->` 블록 1곳이다. 이 블록은 페이지를 여는 즉시 픽셀을 부르므로 지연 로드 효과도 줄인다. 사장님이 관리자에서 지우면 해결된다(2장 3번).
+- AC-6: 통과(2026-12-22 15:07 KST). 사장님 요청으로 관리자 Head Meta Tags 칸을 비웠고, 운영 21개 페이지에서 `init`이 1번씩만 나온다. 첫 재빌드에서는 `/about`, `/ai-personal-color`에 옛 값이 남아 한 번 더 빌드했다(`specs/build-fresh-sanity-data.md`). 지우기 전 상태: 홈 HTML에 픽셀 `1971393370916797`의 `init`이 2곳 있다. 사이트 코드의 지연 로드 1곳과, 관리자 Head Meta Tags 칸에 남아 있는 `<!-- Meta Pixel Code -->` 블록 1곳이다. 이 블록은 페이지를 여는 즉시 픽셀을 부르므로 지연 로드 효과도 줄인다. 사장님이 관리자에서 지우면 해결된다(2장 3번).
