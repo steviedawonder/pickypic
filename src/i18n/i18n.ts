@@ -1,4 +1,20 @@
-import { translations, type Lang } from './translations';
+import type { Lang } from './translations';
+
+type Dict = Record<string, string>;
+
+// Each language is its own chunk, fetched only when a visitor picks it. There
+// is no Korean file here: the server HTML is already Korean, and switching back
+// restores what the page had before (see `originals` below).
+const loaders: Record<Exclude<Lang, 'ko'>, () => Promise<{ default: Dict }>> = {
+  en: () => import('./locales/en'),
+  jp: () => import('./locales/jp'),
+};
+const dicts: Partial<Record<Lang, Dict>> = {};
+
+async function loadDict(lang: Lang): Promise<Dict | null> {
+  if (lang === 'ko') return null;
+  return (dicts[lang] ??= (await loaders[lang]()).default);
+}
 
 const STORAGE_KEY = 'pickypic-lang';
 const GEO_STORAGE_KEY = 'pickypic-geo';
@@ -21,55 +37,70 @@ export function getCurrentLang(): Lang {
   return 'ko';
 }
 
-export function setLang(lang: Lang): void {
+export async function setLang(lang: Lang): Promise<void> {
   localStorage.setItem(STORAGE_KEY, lang);
-  applyTranslations(lang);
   updateLangSelector(lang);
   updateShopVisibility(lang);
   document.documentElement.lang = lang === 'jp' ? 'ja' : lang;
+  await applyTranslations(lang);
   document.dispatchEvent(new CustomEvent('langChanged', { detail: lang }));
 }
 
-export function t(key: string, lang?: Lang): string {
-  const l = lang ?? getCurrentLang();
-  return translations[l]?.[key] ?? translations['ko'][key] ?? key;
+// What each element showed before its first translation: the Korean that the
+// server rendered. Korean is shown by putting these back, and so is any key
+// the chosen language lacks.
+const originals = {
+  html: new WeakMap<Element, string>(),
+  placeholder: new WeakMap<Element, string>(),
+  aria: new WeakMap<Element, string | null>(),
+};
+
+function swap<V>(
+  map: WeakMap<Element, V>,
+  el: Element,
+  current: V,
+  translated: string | undefined,
+  show: (v: string) => void,
+  restore: (v: V) => void,
+): void {
+  if (translated) {
+    if (!map.has(el)) map.set(el, current);
+    show(translated);
+  } else if (map.has(el)) {
+    restore(map.get(el) as V);
+  }
 }
 
-export function applyTranslations(lang?: Lang): void {
-  const l = lang ?? getCurrentLang();
+let applySeq = 0;
 
-  // Translate elements with data-i18n attribute (textContent)
+export async function applyTranslations(lang: Lang = getCurrentLang()): Promise<void> {
+  const seq = ++applySeq;
+  const dict = await loadDict(lang);
+  if (seq !== applySeq) return; // a later language pick won the race
+  const pick = (el: Element, attr: string) => dict?.[el.getAttribute(attr) ?? ''];
+
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    if (!key) return;
-    const translated = translations[l]?.[key] ?? translations['ko'][key];
-    if (translated) {
-      if (translated.includes('<br')) {
-        el.innerHTML = translated;
-      } else {
-        el.textContent = translated;
-      }
-    }
+    swap(
+      originals.html, el, el.innerHTML, pick(el, 'data-i18n'),
+      (v) => {
+        if (v.includes('<br')) el.innerHTML = v;
+        else el.textContent = v;
+      },
+      (v) => { el.innerHTML = v; },
+    );
   });
 
-  // Translate placeholders with data-i18n-placeholder
   document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (!key) return;
-    const translated = translations[l]?.[key] ?? translations['ko'][key];
-    if (translated) {
-      el.placeholder = translated;
-    }
+    const write = (v: string) => { el.placeholder = v; };
+    swap(originals.placeholder, el, el.placeholder, pick(el, 'data-i18n-placeholder'), write, write);
   });
 
-  // Translate aria-labels with data-i18n-aria
   document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-aria');
-    if (!key) return;
-    const translated = translations[l]?.[key] ?? translations['ko'][key];
-    if (translated) {
-      el.setAttribute('aria-label', translated);
-    }
+    swap(
+      originals.aria, el, el.getAttribute('aria-label'), pick(el, 'data-i18n-aria'),
+      (v) => el.setAttribute('aria-label', v),
+      (v) => (v === null ? el.removeAttribute('aria-label') : el.setAttribute('aria-label', v)),
+    );
   });
 }
 
@@ -173,7 +204,7 @@ function wireEnglishSwitch(): void {
     a.addEventListener('click', (e) => {
       if (enRouteMarket) return; // let the browser follow the link to /en/
       e.preventDefault();
-      setLang('en');
+      void setLang('en');
     });
   });
 }
@@ -186,7 +217,7 @@ function init() {
   // 'ko' would actively overwrite the English page, and skipping the pass
   // entirely would leave the chrome in Korean. No geo banner, no storage write.
   if (window.location.pathname.startsWith('/en')) {
-    applyTranslations('en');
+    void applyTranslations('en');
     updateShopVisibility();
     return;
   }
@@ -195,12 +226,14 @@ function init() {
 
   const lang = getCurrentLang();
   document.documentElement.lang = lang === 'jp' ? 'ja' : lang;
-  applyTranslations(lang);
   updateLangSelector(lang);
   updateShopVisibility(lang);
   detectGeoLocation();
-  // Reveal page after translations are applied (hides flash of Korean text)
-  document.documentElement.style.visibility = '';
+  // Reveal the page once the translation is in (hides a flash of Korean text).
+  // A failed chunk load still reveals it: Korean beats a blank page.
+  applyTranslations(lang).finally(() => {
+    document.documentElement.style.visibility = '';
+  });
 }
 
 // Use event delegation for language buttons (works regardless of timing)
@@ -209,7 +242,7 @@ document.addEventListener('click', (e) => {
   if (!btn) return;
   const newLang = btn.getAttribute('data-lang') as Lang;
   if (newLang && VALID_LANGS.includes(newLang)) {
-    setLang(newLang);
+    void setLang(newLang);
   }
 });
 

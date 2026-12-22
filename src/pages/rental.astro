@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 
+import '@fontsource/gloock/400.css'; // 신년 배너의 WELCOME 2027
 import BaseLayout from '@layouts/BaseLayout.astro';
 import BreadcrumbSchema from '@components/seo/BreadcrumbSchema.astro';
 import ServiceSchema from '@components/seo/ServiceSchema.astro';
@@ -88,7 +89,7 @@ try {
       <div class="flex items-center justify-between">
         {/* The English word is the visual; the Korean line is what the heading says. */}
         <h1 class="text-primary">
-          <span class="block text-2xl lg:text-[clamp(2.5rem,6vw,4.5rem)] font-bold tracking-[0.04em] leading-none" style="font-family: 'Montserrat', sans-serif;">RENTAL</span>
+          <span class="block text-2xl lg:text-[clamp(2.5rem,6vw,4.5rem)] font-bold tracking-[0.04em] leading-none" style="font-family: 'Montserrat Variable', 'Montserrat', sans-serif;">RENTAL</span>
           <span class="block mt-2 text-sm lg:text-lg font-semibold tracking-tight" data-i18n="rental.h1">포토부스 대여 · 렌탈 문의</span>
         </h1>
       </div>
@@ -96,12 +97,11 @@ try {
   </section>
 
   <!-- Rental Inquiry Form Section (redesign: specs/rental-form-redesign.md) -->
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" />
   <section aria-label="렌탈 문의 양식" data-i18n-aria="rental.form.aria">
 <style is:inline>
 /* 사이트 공통 CSS의 p·li·dd 줄간격(1.8)이 이 폼 디자인(1.6)을 바꾸지 않게 한다 */
 .rk :where(p,li,dd){line-height:inherit}
-.rk{min-height:100%;background:#F6F6F4;color:#1E1E1E;font-family:'Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all}
+.rk{min-height:100%;background:#F6F6F4;color:#1E1E1E;font-family:'Noto Sans KR Variable','Noto Sans KR',sans-serif;font-size:16px;line-height:1.6;word-break:keep-all}
 .rk *{box-sizing:border-box}
 /* 일본어는 띄어쓰기가 없어 keep-all이면 줄이 바뀌지 않는다 */
 html[lang=ja] .rk{word-break:normal;overflow-wrap:anywhere}
@@ -115,7 +115,7 @@ html[lang=ja] .rk{word-break:normal;overflow-wrap:anywhere}
 .rk-label{display:block;margin-bottom:8px;font-weight:500}
 .rk-hint{margin:6px 0 0;font-size:14px;color:#6B6B6B}
 .rk-err{color:#C62828;font-weight:500;font-size:15px}
-.rk-field{width:100%;min-height:52px;padding:13px 16px;border:1px solid #D6D6D3;border-radius:12px;background:#fff;color:#1E1E1E;font:400 16px/1.5 'Noto Sans KR',sans-serif}
+.rk-field{width:100%;min-height:52px;padding:13px 16px;border:1px solid #D6D6D3;border-radius:12px;background:#fff;color:#1E1E1E;font:400 16px/1.5 'Noto Sans KR Variable','Noto Sans KR',sans-serif}
 .rk-field::placeholder{color:#8C8C8C}
 .rk-field:hover{border-color:#A3A3A0}
 .rk-field:focus{outline:3px solid rgba(30,30,30,.15);border-color:#1E1E1E}
@@ -171,7 +171,7 @@ textarea.rk-field{min-height:120px;resize:vertical}
 .rk-off .rk-chip{cursor:not-allowed;color:#A3A3A0;background:#F2F2F0;border-color:#E4E4E1}.rk-off .rk-chip:hover{border-color:#E4E4E1}
 .rk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
 .rk-stack{display:flex;flex-direction:column;gap:22px}
-.rk-btn{width:100%;min-height:60px;border:0;border-radius:30px;background:#1E1E1E;color:#fff;font:700 18px/1.4 'Noto Sans KR',sans-serif;cursor:pointer}
+.rk-btn{width:100%;min-height:60px;border:0;border-radius:30px;background:#1E1E1E;color:#fff;font:700 18px/1.4 'Noto Sans KR Variable','Noto Sans KR',sans-serif;cursor:pointer}
 .rk-btn:hover{background:#000}
 @media (max-width:640px){.rk-dv{padding:16px 14px 18px}.rk-dv .rk-prs{gap:10px}.rk-dv .rk-pr{width:calc(50% - 5px)}.rk-dv .rk-prv{height:130px}.rk .rk-ny{flex-wrap:wrap;gap:6px 12px;padding:16px 18px}.rk-ny-yr{font-size:18px;width:100%}.rk-ny-go{width:100%;justify-content:center;margin-top:6px}.rk-prs{grid-template-columns:repeat(2,minmax(0,1fr))}.rk-print{padding:18px 14px 20px}.rk-sws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}.rk-colorbox{padding:18px 14px 20px}.rk-box{padding:26px 18px 30px;border-radius:20px}.rk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rk-img{height:150px;padding:14px 10px 6px}.rk-two{grid-template-columns:minmax(0,1fr)}.rk-tick{width:22px;height:22px;right:8px;top:8px}}
 .rk [hidden]{display:none!important}

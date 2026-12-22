@@ -8,7 +8,7 @@
 
 ### Site Meta
 - **Title Pattern**: `{페이지명} 페이지 | 피키픽 | 포토부스 대여 및 기업 행사 렌탈 전문`
-- **Analytics**: Google Tag Manager `GTM-KDRFNN4H`, WebCollect `wcs_add["wa"] = "s_4802d3026ad7"`
+- **Analytics**: Google Tag Manager `GTM-KDRFNN4H` (2026-12-16 `GTM-PC5GCGQD`로 이전), WebCollect `wcs_add["wa"] = "s_4802d3026ad7"`
 - **Font Family**: `'Noto Sans KR', 'Montserrat', sans-serif`
 - **Max Container Width**: 1440px
 - **CMS**: Gnuboard5 (g5) with SmartEditor2

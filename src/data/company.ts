@@ -28,7 +28,7 @@ export const company = {
     sg: 'pickypic_outlet',
   },
   naverStore: 'https://smartstore.naver.com/pickypicphoto',
-  gtmId: 'GTM-KDRFNN4H',
+  gtmId: 'GTM-PC5GCGQD',
   // SEO & GEO 확장 정보
   foundingDate: '2020',
   url: 'https://picky-pic.com',

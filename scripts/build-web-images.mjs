@@ -9,7 +9,8 @@
  *   public/images/hero/web/      main-mo{1,2,3}-{720,1080,1440}.webp   (mobile hero, 3:4, 100vw)
  *                                main-1-{1280,1440}.webp,
  *                                main-{2,3}-{1280,1920}.webp           (desktop hero, 100vw)
- *   public/images/products/web/  {id}-line.webp, {id}-photo.webp        (/products carousel)
+ *   public/images/products/web/  {id}-line.webp, {id}-photo.webp        (/products carousel,
+ *                                                                       landing pages)
  *
  * Why: the mobile hero (the home page's LCP image) shipped as a 2595x4096 WebP
  * (176 KB) and slides 2-3 as 4688x7400 (about 139 MB each once decoded) for a
