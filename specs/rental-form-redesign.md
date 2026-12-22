@@ -1,6 +1,6 @@
 # 렌탈 문의 폼 개편 (/rental)
 
-> Status: 🟡 review · Created: 2026-12-22
+> Status: 🔵 implemented — 2026-12-22 운영 배포(PR #51), 실제 문의 확인(AC-9) 대기 · Created: 2026-12-22
 
 ## 1. Problem
 지금 렌탈 문의 폼은 기기를 글자 목록으로 고르고, 필수 칸이 많아 일정이나 장소가 정해지지 않은 고객이 중간에 그만두기 쉽다. 전환은 완료 창의 확인 버튼(`inquiry-result-confirm`) 클릭으로 세는데, 확인을 누르지 않고 나가면 빠진다.
@@ -45,12 +45,12 @@
 
 ## 4. Acceptance criteria
 - [ ] AC-1: /rental에서 메뉴·소개·제품 슬라이드·FAQ·푸터는 그대로이고, 문의 영역만 새 디자인이다.
-- [ ] AC-2: EmailJS·`/api/sanity`로 가는 요청의 ID, 변수 이름, `additional_message`·`message` 형식이 개편 전과 같다.
-- [ ] AC-3: 필수 칸이 비면 보내지 않고, `inquiry_submit_success`도 쌓이지 않는다.
-- [ ] AC-4: 메일 전송 실패나 미연결 때 실패 안내가 뜨고 `inquiry_submit_success`가 쌓이지 않는다.
-- [ ] AC-5: 성공 때 `inquiry_submit_success`가 정확히 한 번 쌓이고 완료 화면에 `#inquiry-result-confirm` 버튼이 있다.
+- [x] AC-2: EmailJS·`/api/sanity`로 가는 요청의 ID, 변수 이름, `additional_message`·`message` 형식이 개편 전과 같다.
+- [x] AC-3: 필수 칸이 비면 보내지 않고, `inquiry_submit_success`도 쌓이지 않는다.
+- [x] AC-4: 메일 전송 실패나 미연결 때 실패 안내가 뜨고 `inquiry_submit_success`가 쌓이지 않는다.
+- [x] AC-5: 성공 때 `inquiry_submit_success`가 정확히 한 번 쌓이고 완료 화면에 `#inquiry-result-confirm` 버튼이 있다.
 - [ ] AC-6: 클래식·레트로피키만 고르면 AI 촬영·퍼스널컬러가 막힌다. 기기별 출력 사진과 어반 계열 색상 칸이 나온다.
-- [ ] AC-7: PC·휴대폰에서 가로로 넘치지 않는다.
-- [ ] AC-8: `/rental?ai=1`로 오면 AI 촬영 "사용"이 미리 골라진다.
-- [ ] AC-10: 영어·일본어로 바꾸면 폼에 한글이 남지 않고, 접수 때 메일 값은 한국어 화면과 같다.
+- [x] AC-7: PC·휴대폰에서 가로로 넘치지 않는다.
+- [x] AC-8: `/rental?ai=1`로 오면 AI 촬영 "사용"이 미리 골라진다.
+- [x] AC-10: 영어·일본어로 바꾸면 폼에 한글이 남지 않고, 접수 때 메일 값은 한국어 화면과 같다.
 - [ ] AC-9: 배포 후 담당자에게 알리고 실제 문의 1건으로 메일 형식과 전환을 확인한다.

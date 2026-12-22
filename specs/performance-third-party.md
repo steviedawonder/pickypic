@@ -1,6 +1,6 @@
 # 모바일 성능 개선 (외부 스크립트 · 글꼴 · 번들 · 이미지)
 
-> Status: 🔵 implemented — 1단계 (2026-12-16, PR #47) · 2단계 🔵 implemented (2026-12-16, 배포 전) · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 1-4
+> Status: 🔵 implemented — 1단계 (2026-12-16, PR #47) · 2단계 🔵 implemented (2026-12-16) · 2026-12-22 운영 배포 · Owner: pickypic · Created: 2026-12-16 · 근거: `docs/marketing-audit-2026-12.md` 1-4
 
 ## 1. Problem
 2026-12-16 Lighthouse 모바일 측정에서 주요 페이지 8곳의 성능 점수는 43~51점, LCP는 6.1~10.5초다. Google "좋음" 기준은 2.5초다. CLS는 0으로 해결됐다. 원인은 네 가지다.
@@ -69,7 +69,7 @@
 - [x] AC-5: 같은 조건(로컬 정적 서버, Lighthouse 12 모바일, 3회 중앙값)에서 `/`, `/rental`, `/photobooth-rental`, `/popup-photobooth`의 FCP와 LCP가 작업 전보다 줄어든다.
 - [x] AC-6: CLS가 0.1을 넘는 페이지가 없다.
 - [x] AC-7: `npm run build`가 성공한다.
-- [ ] AC-8: (배포 후) 운영 Lighthouse 모바일 3회 중앙값을 다시 재서 8장에 기록한다. 목표는 텍스트 LCP 페이지 4곳의 성능 점수 +10 이상이다.
+- [x] AC-8: (배포 후) 운영 Lighthouse 모바일 3회 중앙값을 다시 재서 8장에 기록한다. 목표는 텍스트 LCP 페이지 4곳의 성능 점수 +10 이상이다.
 
 **2단계**
 - [x] AC-9: ko 방문자가 홈에서 받는 자체 JS가 작업 전보다 100KB(gzip) 이상 줄어든다. 번역 사전 약 58KB, GSAP 약 45KB가 대상이다.
@@ -143,3 +143,26 @@
 - AC-15: AI 페이지 4곳의 글꼴 요청이 모두 같은 도메인이다. 같은 글자를 Archivo·Gothic A1로 그렸을 때 폭이 작업 전과 같다(411.9 → 412px, 365.5px, 386.6px).
 - `src/utils/animations.ts`는 GSAP용 설정만 남은 파일이고, 이를 가져다 쓰는 곳이 없다(작업 전부터). 지우지 않고 남겨 둔다.
 - Rollback: 커밋을 되돌리면 된다. 데이터·환경변수 변경 없음.
+
+**운영 측정 (2026-12-22, PR #47·#51 배포 뒤, picky-pic.com, Lighthouse 12 모바일, 3회 중앙값)**
+
+"전"은 `docs/marketing-audit-2026-12.md` 1-4의 2026-12-16 운영 측정값이다. 1회만 잰 값이라 차이는 대략으로 본다. "후"는 테스트 방문이 집계되지 않게 GA4·Meta 전송 요청만 막고 쟀다. 스크립트는 그대로 받았다.
+
+| 페이지 | 성능 | FCP | LCP | TBT | 전체 전송량 |
+|---|---|---|---|---|---|
+| `/` | 48 → 64 | 4.2 → 3.3s | 6.4 → 5.1s | 810 → 354ms | 1168 → 1070KiB |
+| `/rental` | 50 → 71 | 4.6 → 3.6s | 8.1 → 4.1s | 550 → 312ms | 1615 → 1206KiB |
+| `/photobooth-rental` | 46 → 72 | 5.6 → 3.6s | 7.6 → 4.1s | 620 → 316ms | 2096 → 1246KiB |
+| `/popup-photobooth` | 43 → 67 | 6.0 → 4.0s | 7.6 → 4.8s | 740 → 303ms | 2123 → 1274KiB |
+| `/corporate-event` | 49 → 80 | 4.7 → 2.7s | 6.6 → 3.2s | 640 → 348ms | 1907 → 1202KiB |
+| `/portfolio` | 51 → 59 | 2.0 → 2.7s | 10.5 → 7.9s | 950 → 489ms | 1562 → 1238KiB |
+| `/blog` | 46 → 66 | 5.4 → 3.3s | 7.2 → 5.8s | 640 → 262ms | 1334 → 1235KiB |
+| `/en` | 48 → 94 | 3.8 → 1.5s | 6.1 → 1.7s | 900 → 279ms | 2005 → 1352KiB |
+
+- CLS는 모두 0이다.
+- AC-8: 통과. 텍스트 LCP 4곳(`/rental`, `/photobooth-rental`, `/popup-photobooth`, `/corporate-event`)이 21~31점 올랐다.
+- AC-12: "8개 페이지 70점 이상"은 미달이다. 4곳(`/rental`, `/photobooth-rental`, `/corporate-event`, `/en`)만 넘었다. 로컬 재측정은 하지 않았다.
+- LCP "좋음"(2.5초 이하)은 `/en` 한 곳뿐이다. `/portfolio`가 7.9초로 가장 느리고 LCP 요소는 첫 Sanity 썸네일이다.
+- 남은 차단 시간은 대부분 외부 스크립트다. Facebook 303KiB·약 250~560ms, GTM·gtag 304KiB·약 115~140ms.
+- `/rental`은 폼 개편(PR #51)도 함께 반영된 값이라 성능 작업만의 효과가 아니다.
+- 회차 차이가 큰 곳: `/photobooth-rental` 70/83/72, `/corporate-event` 80/80/64.
