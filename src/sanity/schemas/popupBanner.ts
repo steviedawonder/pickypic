@@ -52,6 +52,18 @@ export const popupBanner = defineType({
       description: '접근성을 위한 이미지 설명 텍스트',
       initialValue: '피키픽 포토부스 렌탈 안내',
     }),
+    defineField({
+      name: 'showFrom',
+      title: '노출 시작',
+      type: 'datetime',
+      description: '이 시각부터 보입니다. 비워 두면 시작 제한이 없습니다.',
+    }),
+    defineField({
+      name: 'showUntil',
+      title: '노출 종료',
+      type: 'datetime',
+      description: '이 시각이 되면 안 보입니다. 비워 두면 종료 제한이 없습니다.',
+    }),
   ],
   preview: {
     select: {
