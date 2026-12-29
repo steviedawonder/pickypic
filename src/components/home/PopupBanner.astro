@@ -17,40 +17,49 @@ const client = createClient({
 
 const builder = imageUrlBuilder(client);
 
-// 활성화된 팝업 배너만 가져오기
-let banner: any = null;
-let imageUrl = '';
-let videoUrl = '';
+// 활성화된 팝업 배너만 가져온다. 기간(showFrom/showUntil)은 빌드 때가 아니라
+// 방문자의 브라우저에서 확인하므로, 기간이 지정된 팝업은 모두 HTML에 넣는다.
+// 순서가 곧 우선순위다: 기간이 지정된 팝업(늦게 시작하는 것 먼저) → 항상 보이는 팝업 하나.
+let banners: any[] = [];
 try {
-  const banners = await client.fetch(`*[_type == "popupBanner" && isActive == true] {
-    _id, isActive, linkUrl, altText,
+  const active: any[] = await client.fetch(`*[_type == "popupBanner" && isActive == true] {
+    _id, linkUrl, altText, showFrom, showUntil,
     image { asset-> { _id, url } },
     video { asset-> { _id, url } }, videoWidth, videoHeight
   }`);
-  banner = banners.length > 0 ? banners[0] : null;
-  imageUrl = banner?.image?.asset?.url || '';
-  videoUrl = banner?.video?.asset?.url || '';
+  const scheduled = active.filter((b) => b.showFrom || b.showUntil);
+  const always = active.filter((b) => !b.showFrom && !b.showUntil);
+  scheduled.sort((a, b) => (Date.parse(b.showFrom) || 0) - (Date.parse(a.showFrom) || 0));
+  banners = [...scheduled, ...always.slice(0, 1)];
 } catch (e) {
   // Sanity 접속 실패 시 팝업 표시 안 함
 }
 
-// The upload's own size (encoded in its filename) sets the box before the image
-// arrives — without it the popup grew from its footer bar to full height once
-// the image loaded, a 0.22 layout shift on every first visit.
-const imageDims = sanityDims(imageUrl);
-
-// A video's size is saved by the admin at upload. The aspect ratio reserves the
-// box before the video loads, and the width cap keeps a 9:16 clip plus the
-// footer bar inside a phone screen (90svh, minus ~48px for the footer).
-const videoW = banner?.videoWidth;
-const videoH = banner?.videoHeight;
-const hasVideoDims = videoW > 0 && videoH > 0;
-const containerStyle = videoUrl && hasVideoDims
-  ? `width: min(90vw, 500px, calc((90svh - 48px) * ${videoW} / ${videoH}));`
-  : undefined;
+const popups = banners.map((banner) => {
+  const imageUrl = banner.image?.asset?.url || '';
+  const videoUrl = banner.video?.asset?.url || '';
+  const { videoWidth: videoW, videoHeight: videoH } = banner;
+  // A video's size is saved by the admin at upload. The aspect ratio reserves the
+  // box before the video loads, and the width cap keeps a 9:16 clip plus the
+  // footer bar inside a phone screen (90svh, minus ~48px for the footer).
+  const hasVideoDims = videoW > 0 && videoH > 0;
+  return {
+    banner, imageUrl, videoUrl, videoW, videoH, hasVideoDims,
+    // The upload's own size (encoded in its filename) sets the box before the image
+    // arrives — without it the popup grew from its footer bar to full height once
+    // the image loaded, a 0.22 layout shift on every first visit.
+    imageDims: sanityDims(imageUrl),
+    containerStyle: videoUrl && hasVideoDims
+      ? `width: min(90vw, 500px, calc((90svh - 48px) * ${videoW} / ${videoH}));`
+      : undefined,
+  };
+});
 ---
 
-{banner && (
+{/* Templates are inert: only the one the script picks is inserted, so the ids
+    stay unique and the other popups' files are never downloaded. */}
+{popups.map(({ banner, imageUrl, videoUrl, videoW, videoH, hasVideoDims, imageDims, containerStyle }) => (
+  <template data-popup data-show-from={banner.showFrom} data-show-until={banner.showUntil}>
   <div id="popup-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40" style="display:none;">
     <div class="popup-container relative w-[90vw] max-w-[500px] shadow-2xl" style={containerStyle}>
       <!-- Popup Video or Image -->
@@ -69,8 +78,8 @@ const containerStyle = videoUrl && hasVideoDims
             style={hasVideoDims ? `aspect-ratio: ${videoW} / ${videoH};` : undefined}
           ></video>
         ) : (
-        /* Lazy: the overlay is display:none until the script below shows it,
-           so visitors who dismissed it for 24h never download the image. */
+        /* Lazy, and inert until the script below inserts it, so visitors who
+           dismissed it for 24h never download the image. */
         <img
           src={sanityImg(imageUrl, 600)}
           srcset={sanitySrcset(imageUrl, [450, 600, 900, 1080])}
@@ -95,13 +104,13 @@ const containerStyle = videoUrl && hasVideoDims
       </div>
     </div>
   </div>
+  </template>
+))}
 
+{popups.length > 0 && (
   <script is:inline>
     (function() {
       var STORAGE_KEY = 'pickypic-popup-dismissed';
-      var overlay = document.getElementById('popup-overlay');
-      if (!overlay) return;
-
       // Check if popup was dismissed within 24 hours
       var dismissed = localStorage.getItem(STORAGE_KEY);
       if (dismissed) {
@@ -110,6 +119,17 @@ const containerStyle = videoUrl && hasVideoDims
           return; // Still within 24h, don't show
         }
       }
+
+      // The first popup whose period covers the visitor's clock (the end itself is
+      // already outside); one without a period always qualifies.
+      var now = Date.now();
+      var template = Array.prototype.find.call(document.querySelectorAll('template[data-popup]'), function(t) {
+        var from = t.dataset.showFrom, until = t.dataset.showUntil;
+        return (!from || now >= Date.parse(from)) && (!until || now < Date.parse(until));
+      });
+      if (!template) return;
+      template.parentNode.insertBefore(template.content.cloneNode(true), template);
+      var overlay = document.getElementById('popup-overlay');
 
       // Show popup
       overlay.style.display = 'flex';

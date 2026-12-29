@@ -251,7 +251,7 @@ export async function deleteCollaborationRequest(id: string) {
 // ── Popup Banner ──
 export async function fetchPopupBanners() {
   return sanityFetch(`*[_type == "popupBanner"] {
-    _id, isActive, linkUrl, altText,
+    _id, isActive, linkUrl, altText, showFrom, showUntil,
     image { asset-> { _id, url } },
     video { asset-> { _id, url } }, videoWidth, videoHeight
   }`);
@@ -261,8 +261,8 @@ export async function createPopupBanner(data: any) {
   return sanityCreate({ _type: 'popupBanner', ...data });
 }
 
-export async function updatePopupBanner(id: string, data: any) {
-  return sanityUpdate(id, data);
+export async function updatePopupBanner(id: string, data: any, unset: string[] = []) {
+  return sanityAction({ action: 'update', id, data, unset });
 }
 
 export async function deletePopupBanner(id: string) {
